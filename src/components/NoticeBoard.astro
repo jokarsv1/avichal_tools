@@ -1,0 +1,47 @@
+---
+/**
+ * The college notice board: sponsor notices pinned to cork.
+ * Paid sponsors come from SPONSORS.active (src/config/site.ts); the remaining slots invite brands to DM on X.
+ * `slim` shows a single notice (used under each tool), rotating through the sponsors by tool name.
+ */
+import { SPONSORS } from '../config/site';
+import { useT, langFromPath } from '../i18n';
+interface Props { slim?: boolean; seed?: string }
+const { slim = false, seed = '' } = Astro.props;
+const t = useT(langFromPath(Astro.url.pathname));
+const empty = { name: t('notice.empty'), line: t('notice.line'), url: SPONSORS.contact, logo: undefined as string | undefined, empty: true };
+const paid = SPONSORS.active.map((s) => ({ ...s, empty: false }));
+let notices = [...paid, ...Array.from({ length: Math.max(0, SPONSORS.slots - paid.length) }, () => empty)];
+if (slim) {
+  const i = paid.length ? [...seed].reduce((a, c) => a + c.charCodeAt(0), 0) % paid.length : 0;
+  notices = [paid[i] ?? empty];
+}
+const cta = t('notice.cta', { handle: SPONSORS.handle });
+---
+{slim ? (
+  <aside class="notice-slim no-print" aria-label={t('notice.title')}>
+    {notices.map((n) => (
+      <a class={`notice${n.empty ? ' empty' : ''}`} href={n.url} rel={n.empty ? 'noopener' : 'sponsored noopener'} target="_blank" data-sponsor={n.empty ? 'slot' : n.name}>
+        <b>{n.name}</b><span>{n.line}</span>{n.empty ? <span class="notice-cta">{cta}</span> : <span class="notice-tag">{t('notice.sponsored')}</span>}
+      </a>
+    ))}
+  </aside>
+) : (
+  <section class="notice-board no-print" aria-labelledby="nb-h">
+    <h2 id="nb-h">📌 {t('notice.title')}</h2>
+    <div class="notice-grid">
+      {notices.map((n) => (
+        <a class={`notice${n.empty ? ' empty' : ''}`} href={n.url} rel={n.empty ? 'noopener' : 'sponsored noopener'} target="_blank" data-sponsor={n.empty ? 'slot' : n.name}>
+          {n.logo && <img src={n.logo} alt="" width="120" height="40" loading="lazy" decoding="async" />}
+          <b>{n.name}</b>
+          <span>{n.line}</span>
+          {n.empty ? <span class="notice-cta">{cta}</span> : <span class="notice-tag">{t('notice.sponsored')}</span>}
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+<script>
+  import { track } from '../lib/ui';
+  document.querySelectorAll<HTMLElement>('[data-sponsor]').forEach((a) => a.addEventListener('click', () => track('sponsor_click', { sponsor: a.dataset.sponsor || '' })));
+</script>

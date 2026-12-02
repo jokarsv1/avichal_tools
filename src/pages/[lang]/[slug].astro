@@ -5,7 +5,7 @@
  * Renders the same page component as English; layouts read the language from the URL.
  */
 import { OTHER_LANGS, LOCALIZED_TOOLS } from '../../i18n';
-import { CATEGORIES, type Category } from '../../data/tools';
+import { ACTIVE_CATEGORIES as CATEGORIES, type Category } from '../../data/tools';
 import { EXAMS, KB_PAGES, type Exam, type KbPage } from '../../data/exams';
 
 const pages = import.meta.glob('../*.astro', { eager: true }) as Record<string, { default: any }>;

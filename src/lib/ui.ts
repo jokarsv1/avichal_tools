@@ -94,6 +94,8 @@ export function onFiles(zone: HTMLElement, cb: (files: File[]) => void, opts: { 
   zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag'); });
   zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
   zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('drag'); emit(e.dataTransfer?.files ?? null); });
+  // Opened from the home page's "drop any file" sheet: pick up the file the visitor already chose.
+  if (/[?&]drop=1(&|$)/.test(location.search)) import('./handoff').then((m) => m.takeFile()).then((f) => { if (f) emit([f]); });
   if (opts.paste !== false) {
     window.addEventListener('paste', (e) => {
       const files = Array.from(e.clipboardData?.files || []);

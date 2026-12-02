@@ -13,7 +13,7 @@ export default (test, { BASE, newPage, assert }) => {
     // Related tools and nav stay in Tamil.
     assert(await page.$('.tool-grid a[href^="/ta/"]'), 'related tools localized');
     await page.goto(`${BASE}/bn`);
-    assert((await page.textContent('h1')).includes('বিনামূল্যের টুল'), 'bengali home');
+    assert((await page.textContent('h1')).includes('জেরক্স'), 'bengali home');
     await page.goto(`${BASE}/mr/finance-calculators`);
     assert((await page.textContent('h1')).includes('मोफत फायनान्स'), 'marathi hub');
     await page.goto(`${BASE}/te/compress-pdf`);

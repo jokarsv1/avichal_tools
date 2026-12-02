@@ -3,9 +3,9 @@ import Base from '../layouts/Base.astro';
 import ToolTile from '../components/ToolTile.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { SITE } from '../config/site';
-import { CATEGORIES, toolsIn, type Category } from '../data/tools';
+import { ACTIVE_CATEGORIES as CATEGORIES, toolsIn, type Category } from '../data/tools';
 import { EXAMS, KB_PAGES } from '../data/exams';
-import { langFromPath, useT, usePageT, localize, catText, toolText, type Lang } from '../i18n';
+import { langFromPath, useT, usePageT, localize, localizeHref, catText, toolText, type Lang } from '../i18n';
 
 export function getStaticPaths() {
   return CATEGORIES.map((c) => ({ params: { hub: c.path.slice(1) }, props: { cat: c } }));
@@ -19,19 +19,27 @@ const ct = catText(cat, lang);
 const tp = lang === 'en' ? null : usePageT(lang as Exclude<Lang, 'en'>);
 const schema = [
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: ct.title, description: ct.description, url: SITE.url + L(cat.path), inLanguage: lang },
-  { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: tools.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: toolText(x, lang).name, url: SITE.url + L(`/${x.slug}`) })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: tools.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: toolText(x, lang).name, url: SITE.url + localizeHref(`/${x.slug}`, lang) })) },
 ];
 ---
 <Base title={ct.title} description={ct.description} path={L(cat.path)} schema={schema} activeCategory={cat.id} pageType="hub">
   <div class="container">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href={L('/')}>{t('Home')}</a> › {t('{cat} tools', { cat: ct.label })}</nav>
-    <header class="tool-hero hub-hero">
-      <h1>{cat.icon} {ct.title}</h1>
+    <header class="hub-head" style={`--cat:${cat.color}`}>
+      <span class="hub-icon" aria-hidden="true">{cat.icon}</span>
+      <h1>{ct.title}</h1>
+      <p class="hub-count">{t('n tools', { n: tools.length })}</p>
+      {tools.length > 12 && (
+        <div class="hub-filter">
+          <label for="hub-q" class="visually-hidden">{t('filter.placeholder')}</label>
+          <input id="hub-q" type="search" placeholder={t('filter.placeholder')} autocomplete="off" />
+        </div>
+      )}
     </header>
-    <div class="tool-grid">{tools.map((x) => <ToolTile tool={x} lang={lang} />)}</div>
+    <div class="tool-grid" id="hub-grid">{tools.map((x) => <ToolTile tool={x} lang={lang} />)}</div>
+    <p class="status warn hidden" id="hub-none">{t('search.none')} <a href="/roadmap">{t('Request it')}</a></p>
     <AdSlot slot="belowTool" />
     <section class="guide" aria-label={t('guide.label')}>
-      <p class="guide-eyebrow">📖 {t('guide.label')}</p>
+      <p class="guide-eyebrow">{t('guide.label')}</p>
       <p class="guide-lead">{ct.description}</p>
       {cat.id === 'exam' && (
         <div class="prose">
@@ -43,4 +51,14 @@ const schema = [
       )}
     </section>
   </div>
+  <script>
+    const q = document.getElementById('hub-q') as HTMLInputElement | null;
+    const tiles = Array.from(document.querySelectorAll<HTMLElement>('#hub-grid .tool-tile'));
+    q?.addEventListener('input', () => {
+      const terms = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      tiles.forEach((t) => { const ok = terms.every((w) => (t.dataset.search || '').includes(w)); t.classList.toggle('hidden', !ok); if (ok) shown++; });
+      document.getElementById('hub-none')!.classList.toggle('hidden', shown > 0);
+    });
+  </script>
 </Base>

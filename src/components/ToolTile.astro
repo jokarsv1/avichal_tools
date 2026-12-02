@@ -1,11 +1,14 @@
 ---
 import type { Tool } from '../data/tools';
-import { type Lang, toolText, localize } from '../i18n';
-interface Props { tool: Tool; lang?: Lang; /** Icon and name only (the description becomes a tooltip). */ compact?: boolean }
-const { tool, lang = 'en', compact = false } = Astro.props;
+import { getCategory } from '../data/tools';
+import { type Lang, toolText, localizeHref } from '../i18n';
+interface Props { tool: Tool; lang?: Lang; /** Icon and name only (the description becomes a tooltip). */ compact?: boolean; /** Hidden until the visitor searches or expands the section. */ more?: boolean }
+const { tool, lang = 'en', compact = false, more = false } = Astro.props;
 const { name, short } = toolText(tool, lang);
+const color = getCategory(tool.category).color;
+const cls = ['tool-tile', compact && 'compact', more && 'more'].filter(Boolean).join(' ');
 ---
-<a class={compact ? 'tool-tile compact' : 'tool-tile'} href={localize(`/${tool.slug}`, lang)} title={compact ? short : undefined} data-search={`${name} ${short} ${tool.name} ${tool.short} ${tool.keywords ?? ''}`.toLowerCase()}>
+<a class={cls} style={`--cat:${color}`} href={localizeHref(`/${tool.slug}`, lang)} title={compact ? short : undefined} data-slug={tool.slug} data-search={`${name} ${short} ${tool.name} ${tool.short} ${tool.keywords ?? ''}`.toLowerCase()}>
   <span class="ti" aria-hidden="true">{tool.icon}</span>
   {compact ? <b>{name}</b> : <span><b>{name}</b><span>{short}</span></span>}
 </a>

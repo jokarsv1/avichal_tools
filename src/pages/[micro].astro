@@ -1,0 +1,174 @@
+---
+/**
+ * Every "micro tool" page (src/micro/defs/*). One template, interface chosen by the tool's kind.
+ * English-only: these tools have no translated page, so links from translated pages point here.
+ */
+import ToolLayout from '../layouts/ToolLayout.astro';
+import Dropzone from '../components/Dropzone.astro';
+import { MICRO } from '../micro/registry';
+import type { MicroDef, OptDef } from '../micro/types';
+
+export function getStaticPaths() {
+  return MICRO.map((d) => ({ params: { micro: d.slug }, props: { d } }));
+}
+const { d } = Astro.props as { d: MicroDef };
+const custom = import.meta.glob('../micro/ui/*.astro', { eager: true }) as Record<string, { default: any }>;
+const Custom = d.kind === 'custom' ? custom[`../micro/ui/${d.slug}.astro`]?.default : null;
+if (d.kind === 'custom' && !Custom) throw new Error(`Missing src/micro/ui/${d.slug}.astro`);
+
+const STEPS: Record<string, string[]> = {
+  text: ['Paste or type your text in the box (or open a file).', 'Pick the options you need. The result updates as you type.', 'Copy or download the result.'],
+  gen: ['Choose the options.', 'Press Generate. A fresh result also appears when the page opens.', 'Copy what you need.'],
+  calc: ['Enter your numbers.', 'The answer updates instantly.', 'Share the page link to send the same calculation.'],
+  image: ['Choose an image. It stays on your device.', 'Adjust the settings and watch the preview.', 'Download the result.'],
+  file: ['Choose a file. Nothing is uploaded.', 'Read the result.', 'Download or copy what you need.'],
+  custom: [],
+};
+const PRIVACY: Record<string, { q: string; a: string }> = {
+  text: { q: 'Is my text sent anywhere?', a: 'No. It is processed by your browser on your own device and never uploaded or stored.' },
+  gen: { q: 'Are the results really random and private?', a: 'Yes. They are made on your device with your browser\'s secure random generator, and nothing is sent or stored.' },
+  calc: { q: 'Is anything I enter saved?', a: 'No. The numbers stay in your browser. Only the page link (if you share it) contains them.' },
+  image: { q: 'Is my image uploaded?', a: 'No. The image is processed inside your browser and never leaves your device.' },
+  file: { q: 'Is my file uploaded?', a: 'No. The file is read by your browser on your device. Nothing is uploaded or stored.' },
+  custom: { q: 'Is anything uploaded?', a: 'No. The tool runs entirely in your browser on your own device.' },
+};
+const steps = d.steps ?? STEPS[d.kind];
+const faqs = [...(d.faqs ?? []), PRIVACY[d.kind]];
+
+// A real worked example for text tools, computed at build time from the same function the page runs.
+let example: { input: string; output: string } | null = null;
+if (d.kind === 'text' && d.sample) {
+  try {
+    const mod = await import(`../micro/impl/${d.fam}.ts`);
+    const f = mod.default[d.slug];
+    const defaults = Object.fromEntries((d.opts ?? []).map((o) => [o.id, (o as any).value ?? (o.type === 'checkbox' ? false : o.type === 'select' ? o.options[0][0] : '')]));
+    const r = await f(d.sample, defaults);
+    const output = typeof r === 'string' ? r : r?.out ?? (r?.list ? r.list.slice(0, 6).map(([l, v]: [string, string]) => `${l}: ${v}`).join('\n') : r?.rows ? r.rows.map(([l, v]: [string, string]) => `${l}: ${v}`).join('\n') : '');
+    if (output && output.length < 1200 && d.sample.length < 600) example = { input: d.sample, output };
+  } catch { /* browser-only function: no build-time example */ }
+}
+const presets = (d.presets ?? []).map((p) => ({ label: p.label, id: p.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), set: Object.fromEntries(Object.entries(p.set).map(([k, v]) => [k === 'in' ? '#mt-in' : `#o-${k}`, v])) }));
+const optVal = (o: OptDef) => (o as any).value;
+---
+<ToolLayout slug={d.slug} h1={d.name} lead={d.description} tagline={d.short} steps={steps} faqs={faqs} presets={presets} badges={['🔒 Runs on your device', '⚡ Instant', '🆓 No limits']}>
+  {Custom ? <Custom d={d} /> : (
+    <div id="micro" class={`micro micro-${d.kind}`} data-slug={d.slug} data-kind={d.kind} data-fam={d.fam} data-out={d.out ?? 'text'} data-file={d.file ?? 'result.txt'}>
+      <div class="stack">
+        {(d.kind === 'image' || d.kind === 'file') && (
+          <Dropzone id="mt-drop" accept={d.accept ?? (d.kind === 'image' ? 'image/*,.heic,.heif' : '')} multiple={d.multiple} title={d.kind === 'image' ? 'Choose an image' : d.multiple ? 'Choose files' : 'Choose a file'} hint="or drag & drop · it stays on your device" icon={d.icon} />
+        )}
+        {d.opts?.length ? (
+          <div class={`mt-opts${d.kind === 'calc' ? ' mt-opts-calc' : ''}`}>
+            {d.opts.map((o) => (
+              o.type === 'checkbox'
+                ? <label class="check"><input type="checkbox" id={`o-${o.id}`} data-opt={o.id} checked={!!o.value} /> {o.label}</label>
+                : (
+                  <div class={`field${o.type === 'textarea' ? ' mt-wide' : ''}`}>
+                    <label for={`o-${o.id}`}>{o.label}{o.type === 'range' && <> <b data-range-out>{optVal(o)}</b>{o.unit}</>}</label>
+                    {o.type === 'select' ? (
+                      <select id={`o-${o.id}`} data-opt={o.id}>{o.options.map(([v, l]) => <option value={v} selected={v === o.value}>{l}</option>)}</select>
+                    ) : o.type === 'textarea' ? (
+                      <textarea id={`o-${o.id}`} data-opt={o.id} rows={o.rows ?? 3} placeholder={o.placeholder} spellcheck="false">{o.value ?? ''}</textarea>
+                    ) : (
+                      <input id={`o-${o.id}`} data-opt={o.id} type={o.type} value={optVal(o) ?? ''} min={(o as any).min} max={(o as any).max} step={(o as any).step ?? (o.type === 'number' ? 'any' : undefined)} placeholder={(o as any).placeholder} inputmode={o.type === 'number' ? 'decimal' : undefined} />
+                    )}
+                    {o.hint && <small>{o.hint}</small>}
+                  </div>
+                )
+            ))}
+          </div>
+        ) : null}
+
+        {d.kind === 'text' && (
+          <div class="mt-io">
+            <div class="field">
+              <div class="mt-label-row"><label for="mt-in">{d.inLabel ?? 'Your text'}</label>
+                <span class="mt-tools"><label class="btn btn-sm btn-ghost" style="cursor:pointer">📂 Open file<input type="file" id="mt-file-in" accept=".txt,.md,.csv,.tsv,.json,.xml,.yml,.yaml,.html,.css,.js,.sql,.log,text/*" hidden /></label><button type="button" class="btn btn-sm btn-ghost" id="mt-clear">✕ Clear</button></span>
+              </div>
+              <textarea id="mt-in" rows="9" spellcheck="false" placeholder="Paste or type here">{d.sample ?? ''}</textarea>
+            </div>
+            <div class="field">
+              <div class="mt-label-row"><label for="mt-out">{d.outLabel ?? 'Result'}</label>
+                {(d.out ?? 'text') === 'text' && <span class="mt-tools"><button type="button" class="btn btn-sm btn-primary" id="mt-copy">📋 Copy</button><button type="button" class="btn btn-sm" id="mt-dl">⬇ Download</button><button type="button" class="btn btn-sm btn-ghost" id="mt-swap" title="Use the result as the new input">⇅</button></span>}
+              </div>
+              {(d.out ?? 'text') === 'text' && <textarea id="mt-out" rows="9" readonly spellcheck="false"></textarea>}
+              {d.out === 'list' && <div id="mt-list" class="mt-list"></div>}
+              {d.out === 'rows' && <div id="mt-rows" class="result-rows mt-rows"></div>}
+              {d.out === 'html' && <div id="mt-html" class="mt-html"></div>}
+            </div>
+          </div>
+        )}
+
+        {d.kind === 'gen' && (
+          <>
+            <div class="btn-row"><button type="button" class="btn btn-primary btn-lg" id="mt-run">🎲 Generate</button>{(d.out ?? 'text') === 'text' && <><button type="button" class="btn" id="mt-copy">📋 Copy</button><button type="button" class="btn" id="mt-dl">⬇ Download</button></>}</div>
+            {(d.out ?? 'text') === 'text' && <textarea id="mt-out" rows="8" readonly spellcheck="false" aria-label="Result"></textarea>}
+            {d.out === 'list' && <div id="mt-list" class="mt-list"></div>}
+            {d.out === 'rows' && <div id="mt-rows" class="result-rows mt-rows"></div>}
+            {d.out === 'html' && <div id="mt-html" class="mt-html"></div>}
+          </>
+        )}
+
+        {d.kind === 'calc' && (
+          <div class="result mt-calc-out" aria-live="polite">
+            <span class="hint" id="mt-big-l"></span>
+            <div class="big-number" id="mt-big-v">–</div>
+            <div id="mt-rows" class="result-rows" style="margin-top:10px"></div>
+            <div id="mt-html" class="mt-html"></div>
+            <div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-sm" data-share-page data-done="Link copied">🔗 Share this calculation</button></div>
+          </div>
+        )}
+
+        {(d.kind === 'image' || d.kind === 'file') && (
+          <div id="mt-panel" class="stack hidden">
+            <div id="mt-preview" class="preview-box hidden"></div>
+            <div id="mt-rows" class="result-rows"></div>
+            <div id="mt-list" class="mt-list"></div>
+            <div id="mt-html" class="mt-html"></div>
+            <textarea id="mt-out" class="hidden" rows="6" readonly></textarea>
+            <div class="btn-row" id="mt-downloads"></div>
+          </div>
+        )}
+        <p id="mt-status" class="status" role="status"></p>
+      </div>
+    </div>
+  )}
+  {!Custom && <script>import '../micro/client';</script>}
+  <Fragment slot="content">
+    {d.about && <p set:html={d.about} />}
+    {example && (
+      <>
+        <h2>Example</h2>
+        <div class="mt-example"><div><small>Input</small><pre>{example.input}</pre></div><div><small>Result</small><pre>{example.output}</pre></div></div>
+      </>
+    )}
+  </Fragment>
+</ToolLayout>
+<style is:global>
+  .mt-opts { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+  .mt-opts .field { min-width: 150px; flex: 1 1 150px; max-width: 320px; }
+  .mt-opts .field.mt-wide { max-width: none; flex-basis: 100%; }
+  .mt-opts-calc { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .mt-opts-calc .field { max-width: none; }
+  .mt-io { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 760px) { .mt-io { grid-template-columns: minmax(0, 1fr); } }
+  .mt-io textarea { font-family: var(--mono); font-size: .9rem; min-height: 220px; }
+  .mt-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 34px; }
+  .mt-tools { display: flex; gap: 4px; flex-wrap: wrap; }
+  .mt-list { display: grid; gap: 8px; }
+  .mt-li { display: flex; align-items: center; gap: 10px; justify-content: space-between; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px 8px 12px; background: var(--paper); }
+  .mt-li > div { min-width: 0; }
+  .mt-li small { display: block; color: var(--ink-3); font-size: .78rem; font-weight: 600; }
+  .mt-li .mt-val { display: block; font-size: 1.02rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .mt-rows { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 14px; background: var(--paper); }
+  .mt-rows:empty { display: none; }
+  .mt-rows b { overflow-wrap: anywhere; text-align: right; }
+  .mt-html:empty { display: none; }
+  .mt-html pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper-2); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; font-size: .88rem; max-height: 480px; overflow: auto; }
+  .mt-canvas { max-width: 100%; height: auto; max-height: 520px; }
+  .mt-example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  @media (max-width: 640px) { .mt-example { grid-template-columns: minmax(0, 1fr); } }
+  .mt-example pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 0; background: var(--paper-2); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: .86rem; max-height: 260px; overflow: auto; }
+  .mt-example small { color: var(--ink-3); font-weight: 650; }
+  .micro-calc .mt-opts-calc { margin-bottom: 4px; }
+</style>

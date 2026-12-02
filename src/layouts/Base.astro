@@ -1,7 +1,11 @@
 ---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource/kalam/400.css';
+// Preloaded so headings don't reflow (and shift the page) when the font arrives.
+import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import { SITE, ADS, ANALYTICS, USP } from '../config/site';
-import { CATEGORIES, LIVE_TOOLS } from '../data/tools';
+import { ACTIVE_CATEGORIES as CATEGORIES, LIVE_TOOLS } from '../data/tools';
 import SupportBox from '../components/SupportBox.astro';
 import { LANGS, langFromPath, useT, localize, unlocalize, isLocalizable, catText, toolText } from '../i18n';
 
@@ -51,6 +55,8 @@ const cfBeacon = ANALYTICS.cloudflareToken ? JSON.stringify({ token: ANALYTICS.c
     {hasAlt && LANGS.map((l) => <link rel="alternate" hreflang={l.code} href={SITE.url + (localize(enPath, l.code) === '/' ? '/' : localize(enPath, l.code))} />)}
     {hasAlt && <link rel="alternate" hreflang="x-default" href={SITE.url + (enPath === '/' ? '/' : enPath)} />}
     <script is:inline>
+      // Notebook (light) or blackboard (dark): a saved choice wins over the system setting.
+      try { var th = localStorage.getItem('theme'); if (th === 'dark' || th === 'light') document.documentElement.dataset.theme = th; } catch (e) {}
       // ?embed=1: the tool is shown inside another website's iframe, so hide our header, footer and text.
       if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('embed');
     </script>
@@ -62,6 +68,7 @@ const cfBeacon = ANALYTICS.cloudflareToken ? JSON.stringify({ token: ANALYTICS.c
     )}
     {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content={SITE.themeColor} />
+    <link rel="preload" as="font" type="font/woff2" href={displayFont} crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -87,16 +94,18 @@ const cfBeacon = ANALYTICS.cloudflareToken ? JSON.stringify({ token: ANALYTICS.c
     <header class="site-header">
       <div class="container bar">
         <a class="brand" href={L('/')} aria-label={`${SITE.name} ${t('home')}`}>
-          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="18" height="18"><path d="M43 21.5c-2.6-3.7-7-5.5-11.8-5.2-5.6.4-9.7 3.9-9.4 8.6.3 5 5 6.6 10.2 7.9 5.6 1.4 10.6 3 10.8 8.6.2 5.2-4.4 8.6-10.4 8.9-5.2.3-9.8-1.8-12.4-5.8" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{SITE.name}
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="18" height="18"><path d="M43 21.5c-2.6-3.7-7-5.5-11.8-5.2-5.6.4-9.7 3.9-9.4 8.6.3 5 5 6.6 10.2 7.9 5.6 1.4 10.6 3 10.8 8.6.2 5.2-4.4 8.6-10.4 8.9-5.2.3-9.8-1.8-12.4-5.8" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">{SITE.name}</span>
         </a>
-        <nav class="cat-nav" aria-label="Tool categories">
-          {CATEGORIES.map((c) => (
-            <a href={L(c.path)} aria-current={activeCategory === c.id ? 'page' : undefined}>{catText(c, lang).label}</a>
-          ))}
-        </nav>
+        <button type="button" class="search-pill" data-cmdk aria-haspopup="dialog" aria-label={t('search.pill', { n: LIVE_TOOLS.length })}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="sp-text">{t('search.pill', { n: LIVE_TOOLS.length })}</span><kbd>Ctrl K</kbd>
+        </button>
         <div class="header-actions">
+          <button type="button" class="icon-btn-h" data-theme-toggle aria-label={t('theme.toggle')} title={t('theme.toggle')}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg>
+          </button>
           <details class="lang-pick">
-            <summary aria-label={`${t('Language')}: ${meta.native}`}>🌐 <span>{meta.native}</span></summary>
+            <summary aria-label={`${t('Language')}: ${meta.native}`}>🌐 <span class="lp-name">{meta.native}</span></summary>
             <div class="lang-menu">
               {LANGS.map((l) => (
                 <a href={hasAlt ? localize(enPath, l.code) : localize('/', l.code)} hreflang={l.code} lang={l.code} data-lang={l.code} aria-current={l.code === lang ? 'true' : undefined}>{l.native}<small>{l.english}</small></a>
@@ -107,7 +116,6 @@ const cfBeacon = ANALYTICS.cloudflareToken ? JSON.stringify({ token: ANALYTICS.c
         </div>
       </div>
       <script is:inline>
-        (function () { var n = document.querySelector('.cat-nav'), a = n && n.querySelector('[aria-current]'); if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; })();
         // Remember the language a visitor picks; close the menu when clicking elsewhere.
         document.addEventListener('click', function (e) {
           var a = e.target.closest && e.target.closest('a[data-lang]');
@@ -116,6 +124,16 @@ const cfBeacon = ANALYTICS.cloudflareToken ? JSON.stringify({ token: ANALYTICS.c
         });
       </script>
     </header>
+    <nav class="tabs" aria-label="Tool categories">
+      <div class="container tabs-row">
+        {CATEGORIES.map((c) => (
+          <a class="tab" style={`--cat:${c.color}`} href={L(c.path)} aria-current={activeCategory === c.id ? 'page' : undefined}>{catText(c, lang).label}</a>
+        ))}
+      </div>
+      <script is:inline>
+        (function () { var n = document.querySelector('.tabs-row'), a = n && n.querySelector('[aria-current]'); if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; })();
+      </script>
+    </nav>
 
     <main id="main">
       <slot />
@@ -129,7 +147,8 @@ const cfBeacon = ANALYTICS.cloudflareToken ? JSON.stringify({ token: ANALYTICS.c
             <a class="brand" href={L('/')}><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="18" height="18"><path d="M43 21.5c-2.6-3.7-7-5.5-11.8-5.2-5.6.4-9.7 3.9-9.4 8.6.3 5 5 6.6 10.2 7.9 5.6 1.4 10.6 3 10.8 8.6.2 5.2-4.4 8.6-10.4 8.9-5.2.3-9.8-1.8-12.4-5.8" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{SITE.name}</a>
             <p style="margin-top:10px">{lang === 'en' ? USP.long : t('usp.long')}</p>
             <p class="usp-foot"><span>🆓 {t('Free forever')}</span><span>👤 {t('No account, ever')}</span><span>🔒 {t('No data stored')}</span><span>📵 {t('Works offline')}</span><span>💻 {t('Open source')}</span></p>
-            <p>{t('Contact')}: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+            <p><a class="made-by" href={SITE.x} rel="noopener"><span class="x-logo" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></span>{t('madeBy', { handle: SITE.xHandle })}</a></p>
+            <p>{t('Contact')}: <a href={`mailto:${SITE.email}`}>{SITE.email}</a> · <a href={SITE.x} rel="noopener">X {SITE.xHandle}</a></p>
           </div>
           <div>
             <h2>{t('Popular tools')}</h2>
@@ -158,6 +177,19 @@ const cfBeacon = ANALYTICS.cloudflareToken ? JSON.stringify({ token: ANALYTICS.c
         </div>
       </div>
     </footer>
+
+    <dialog class="cmdk" id="cmdk" aria-label={t('Search tools')}>
+      <div class="cmdk-input">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="cmdk-q" type="search" placeholder={t('cmdk.placeholder')} autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-label={t('Search tools')} />
+        <kbd>Esc</kbd>
+      </div>
+      <p class="cmdk-head" id="cmdk-head"></p>
+      <ul class="cmdk-list" id="cmdk-list" role="listbox" data-recent={t('cmdk.recent')} data-empty={t('cmdk.empty')}></ul>
+    </dialog>
+    <script>
+      import '../lib/shell';
+    </script>
 
     {ADS.client && (
       <script is:inline define:vars={{ client: ADS.client }}>

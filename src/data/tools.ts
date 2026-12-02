@@ -1,3 +1,5 @@
+import { MICRO } from '../micro/registry.ts';
+
 /**
  * Tool registry: the single source of truth for navigation, the home page, category hubs,
  * "related tools", the sitemap and the roadmap.
@@ -5,45 +7,72 @@
  * To add a tool: add an entry here, then create src/pages/<slug>.astro (see docs/ADDING-A-TOOL.md).
  */
 
-export type CategoryId = 'pdf' | 'image' | 'video' | 'finance' | 'abroad' | 'exam' | 'student' | 'everyday';
+export type CategoryId = 'pdf' | 'image' | 'video' | 'finance' | 'abroad' | 'exam' | 'student' | 'everyday'
+  | 'dev' | 'data' | 'text' | 'design' | 'security' | 'social' | 'files' | 'business';
 
 export interface Category {
   id: CategoryId;
-  /** Short label used in the header tabs. */
+  /** Short label used on the binder tabs. */
   label: string;
   /** Hub page path. */
   path: string;
   title: string;
   description: string;
   icon: string;
+  /** Highlighter colour for the category's binder tab and tool icons (dark ink text sits on it). */
   color: string;
 }
 
+/** Order = the order of the binder tabs: what students reach for first. */
 export const CATEGORIES: Category[] = [
-  { id: 'pdf', label: 'PDF', path: '/pdf-tools', icon: '📄', color: '#e11d48',
+  { id: 'pdf', label: 'PDF', path: '/pdf-tools', icon: '📄', color: '#ffa3b5',
     title: 'Free PDF Tools: Compress, Merge, Split, Convert',
     description: 'Compress, merge, split, rotate and convert PDF files for free. Everything runs in your browser, so your documents are never uploaded.' },
-  { id: 'image', label: 'Image', path: '/image-tools', icon: '🖼️', color: '#0891b2',
+  { id: 'image', label: 'Image', path: '/image-tools', icon: '🖼️', color: '#8fd8ff',
     title: 'Free Image Tools: Compress, Resize, Convert, Crop',
     description: 'Compress images to an exact KB size, resize, crop and convert JPG, PNG, WebP and HEIC. No upload, no watermark, no sign-up.' },
-  { id: 'video', label: 'Video', path: '/video-tools', icon: '🎬', color: '#7c3aed',
-    title: 'Free Video Tools: Compress, Trim, Convert, Record',
-    description: 'Compress, trim and convert videos, extract MP3 audio, record your screen, plus YouTube creator tools: thumbnails, embed code, timestamps and earnings.' },
-  { id: 'finance', label: 'Finance', path: '/finance-calculators', icon: '💰', color: '#059669',
-    title: 'Free Finance Calculators: EMI, SIP, Income Tax, GST',
-    description: 'EMI, SIP, income tax (new vs old regime), GST, FD and PPF calculators with year-by-year tables and shareable results.' },
-  { id: 'abroad', label: 'Abroad', path: '/move-abroad-tools', icon: '✈️', color: '#0ea5e9',
-    title: 'Moving Abroad Tools: Salary vs India, PPP, Currency',
-    description: 'Compare a foreign job offer with India: take-home after tax, living costs, savings in rupees, PPP, and live currency rates for USD, GBP, EUR, AED and more.' },
-  { id: 'exam', label: 'Exam & Govt', path: '/exam-tools', icon: '🏛️', color: '#d97706',
+  { id: 'exam', label: 'Exam & Govt', path: '/exam-tools', icon: '🏛️', color: '#ffd36b',
     title: 'Exam Photo & Signature Resizer and Government Form Tools',
     description: 'Resize photos and signatures to the exact KB and pixel size for SSC, IBPS, UPSC, NEET, JEE and PAN card forms. Free, private and instant.' },
-  { id: 'student', label: 'Student', path: '/student-tools', icon: '🎓', color: '#2563eb',
+  { id: 'student', label: 'Student', path: '/student-tools', icon: '🎓', color: '#c8b6ff',
     title: 'Free Student Tools: Attendance, CGPA, Handwriting',
     description: 'Attendance calculator, CGPA to percentage converter, text to handwriting and more free tools for students.' },
-  { id: 'everyday', label: 'Everyday', path: '/everyday-tools', icon: '🧰', color: '#475569',
-    title: 'Free Everyday Tools: QR Code, Word Counter, Age, Percentage',
-    description: 'QR code generator, UPI QR code, word counter, age calculator, percentage calculator and number to words.' },
+  { id: 'dev', label: 'Dev', path: '/developer-tools', icon: '💻', color: '#7de3c9',
+    title: 'Free Developer Tools: JSON, Regex, Base64, JWT, Hash',
+    description: 'Formatters, encoders, decoders and generators for developers: JSON, regex, Base64, URL, JWT, hashes, UUIDs, SQL, YAML and more. Nothing leaves your browser.' },
+  { id: 'text', label: 'Text', path: '/text-tools', icon: '✍️', color: '#ffe45c',
+    title: 'Free Text Tools: Case Converter, Fancy Fonts, Line Tools',
+    description: 'Change case, make fancy Instagram fonts, sort and dedupe lines, find and replace, extract emails and links, and count words. Instant and private.' },
+  { id: 'data', label: 'Data', path: '/data-tools', icon: '📊', color: '#d4f36e',
+    title: 'Free Data Tools: CSV to JSON, CSV Viewer, Statistics',
+    description: 'Convert CSV, JSON, TSV and SQL, view and clean spreadsheets, and work out statistics. Your data stays on your device.' },
+  { id: 'design', label: 'Design', path: '/design-tools', icon: '🎨', color: '#f9b4e0',
+    title: 'Free Design Tools: Colors, Gradients, CSS Generators',
+    description: 'Color picker and converter, palettes, gradients, shadows, glassmorphism, contrast checker and CSS unit tools for designers and front-end developers.' },
+  { id: 'video', label: 'Video & Audio', path: '/video-tools', icon: '🎬', color: '#ffbc6b',
+    title: 'Free Video Tools: Compress, Trim, Convert, Record',
+    description: 'Compress, trim and convert videos, extract MP3 audio, record your screen, plus YouTube creator tools: thumbnails, embed code, timestamps and earnings.' },
+  { id: 'social', label: 'Social', path: '/social-media-tools', icon: '📣', color: '#ffab91',
+    title: 'Free Social Media Tools: Post Sizes, Captions, Fonts',
+    description: 'Resize images for Instagram, X, LinkedIn and WhatsApp, format captions, split threads, make memes and build share links.' },
+  { id: 'finance', label: 'Finance', path: '/finance-calculators', icon: '💰', color: '#86eba6',
+    title: 'Free Finance Calculators: EMI, SIP, Income Tax, GST',
+    description: 'EMI, SIP, income tax (new vs old regime), GST, FD and PPF calculators with year-by-year tables and shareable results.' },
+  { id: 'business', label: 'Business', path: '/business-tools', icon: '🧾', color: '#ffc9a3',
+    title: 'Free Business Tools: Receipts, Margins, Break-even',
+    description: 'Receipts, challans and purchase orders as PDF, plus profit margin, markup, break-even, ROI and ad metric calculators for small businesses.' },
+  { id: 'security', label: 'Privacy', path: '/privacy-tools', icon: '🛡️', color: '#c2cde6',
+    title: 'Free Privacy & Security Tools: Passwords, Hashes, Encryption',
+    description: 'Generate passwords and keys, encrypt text and files, check hashes, and strip location data from photos. Everything happens on your device.' },
+  { id: 'files', label: 'Files', path: '/file-tools', icon: '🗂️', color: '#e2c6ff',
+    title: 'Free File Tools: ZIP, File Type, Hex Viewer, Rename',
+    description: 'Create and open ZIP files, detect a file\'s real type, view hex, compare files and rename in bulk, without uploading anything.' },
+  { id: 'abroad', label: 'Abroad', path: '/move-abroad-tools', icon: '✈️', color: '#a9d2ff',
+    title: 'Moving Abroad Tools: Salary vs India, PPP, Currency',
+    description: 'Compare a foreign job offer with India: take-home after tax, living costs, savings in rupees, PPP, and live currency rates for USD, GBP, EUR, AED and more.' },
+  { id: 'everyday', label: 'Everyday', path: '/everyday-tools', icon: '🧰', color: '#f5d3a8',
+    title: 'Free Everyday Tools: Calculators, Converters, Timers',
+    description: 'Percentage, age, date and math calculators, unit converters, timers, random pickers, QR codes and more everyday tools.' },
 ];
 
 export interface Tool {
@@ -66,6 +95,10 @@ export interface Tool {
   popular?: boolean;
   /** Pages that only make sense on a desktop (e.g. screen recording). */
   desktopOnly?: boolean;
+  /** Which generic steps/promise fit (set for micro tools; others are inferred from the category). */
+  kind?: 'file' | 'calc' | 'maker' | 'text';
+  /** Rendered by src/pages/[micro].astro from src/micro/defs (English only). */
+  micro?: boolean;
 }
 
 export const TOOLS: Tool[] = [
@@ -445,6 +478,12 @@ export const TOOLS: Tool[] = [
   { slug: 'bank-statement-analyzer', name: 'Bank Statement Analyzer', category: 'finance', icon: '📊', status: 'planned', title: '', description: '', short: 'Categorise spends from a PDF statement, on device.' },
 ];
 
+const KIND = { text: 'text', gen: 'text', calc: 'calc', image: 'file', file: 'file', custom: 'text' } as const;
+for (const d of MICRO) {
+  if (TOOLS.some((t) => t.slug === d.slug)) throw new Error(`Micro tool ${d.slug} clashes with an existing tool`);
+  TOOLS.push({ slug: d.slug, name: d.name, title: d.title, description: d.description, short: d.short, category: d.category, icon: d.icon, status: 'live', keywords: d.keywords, popular: d.popular, kind: KIND[d.kind], micro: true });
+}
+
 export const LIVE_TOOLS = TOOLS.filter((t) => t.status === 'live');
 
 export function getTool(slug: string): Tool {
@@ -460,6 +499,9 @@ export function getCategory(id: CategoryId): Category {
 export function toolsIn(id: CategoryId): Tool[] {
   return LIVE_TOOLS.filter((t) => t.category === id);
 }
+
+/** Categories that have at least one live tool (empty ones get no tab, hub or sitemap entry). */
+export const ACTIVE_CATEGORIES = CATEGORIES.filter((c) => LIVE_TOOLS.some((t) => t.category === c.id));
 
 /** Related tools: same category first, then hand-picked cross-links. */
 const CROSS_LINKS: Record<string, string[]> = {

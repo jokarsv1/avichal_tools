@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { SITE } from '../config/site';
-import { CATEGORIES, toolsIn } from '../data/tools';
+import { ACTIVE_CATEGORIES as CATEGORIES, toolsIn } from '../data/tools';
 
 // llms.txt helps AI assistants and AI search engines understand and cite the site.
 export const GET: APIRoute = () => {

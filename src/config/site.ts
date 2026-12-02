@@ -19,10 +19,13 @@ export const SITE = {
   email: 'jokars.v1@gmail.com',
   /** Public source code repository (open source = trust + backlinks). */
   github: 'https://github.com/jokarsv1/avichal_tools',
+  /** The maker on X: shown in the footer, contact page and the sponsor notice board. */
+  x: 'https://x.com/avichalfr',
+  xHandle: '@avichalfr',
   /** Default language. Hindi pages can be added later with hreflang. */
   locale: 'en-IN',
   /** Theme colour for mobile browser UI and the PWA manifest. */
-  themeColor: '#4f46e5',
+  themeColor: '#2541d6',
 };
 
 /**
@@ -95,4 +98,17 @@ export const DONATE = {
   kofi: '', // e.g. 'https://ko-fi.com/yourname'
   githubSponsors: '', // e.g. 'https://github.com/sponsors/yourname'
   paypalMe: '', // e.g. 'https://paypal.me/yourname'
+};
+
+/**
+ * Sponsor "notice board" on the home page (and one notice under each tool).
+ * Paid notices go in `active` (logo files in public/sponsors/). Empty slots invite brands to DM on X.
+ * Example: { name: 'Acme', line: 'Internships for freshers', url: 'https://acme.com/?utm_source=saralkit', logo: '/sponsors/acme.png' }
+ */
+export const SPONSORS = {
+  active: [] as { name: string; line: string; url: string; logo?: string }[],
+  /** Total notices on the home board, including the "your brand here" ones. */
+  slots: 4,
+  contact: SITE.x,
+  handle: SITE.xHandle,
 };

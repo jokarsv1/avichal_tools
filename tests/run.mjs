@@ -38,6 +38,9 @@ async function newPage() {
   const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   page.errors = [];
+  // Wait for web fonts after every navigation, so layout doesn't shift under a test's clicks.
+  const goto = page.goto.bind(page);
+  page.goto = async (...a) => { const r = await goto(...a); await page.evaluate(() => document.fonts.ready).catch(() => {}); return r; };
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_TUNNEL|ERR_INTERNET|ERR_PROXY/.test(m.text())) page.errors.push('console: ' + m.text()); });
   return page;

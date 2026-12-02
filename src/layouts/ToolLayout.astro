@@ -9,6 +9,7 @@
 import Base from './Base.astro';
 import AdSlot from '../components/AdSlot.astro';
 import ToolTile from '../components/ToolTile.astro';
+import NoticeBoard from '../components/NoticeBoard.astro';
 import { SITE, ADS, USP } from '../config/site';
 import { getTool, getCategory, relatedTools } from '../data/tools';
 import { langFromPath, useT, localize, localizeHref, toolText, catText, toolKind } from '../i18n';
@@ -117,15 +118,21 @@ if (faqs.length && (en || props.localized)) {
 <Base title={title} description={description} path={path} schema={schema} activeCategory={cat.id} pageType="tool" tool={tool.slug}>
   <slot name="head" slot="head" />
   <div class="container">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href={L('/')}>{t('Home')}</a> › <a href={L(cat.path)}>{t('{cat} tools', { cat: ct.label })}</a> › {crumb ? <><a href={L(`/${tool.slug}`)}>{tt.name}</a> › {crumb}</> : <span>{h1}</span>}
-    </nav>
-    <div class={`tool-layout${hasSidebar ? '' : ' no-aside'}`}>
+    <div class={`tool-layout${hasSidebar ? '' : ' no-aside'}`} style={`--cat:${cat.color}`}>
       <div>
         <header class="tool-hero">
-          <h1>{h1}</h1>
-          <p class="tagline" set:html={tagline} />
-          <p class="hero-meta">{heroMeta.map((m) => <span>{m}</span>)}</p>
+          <a class="cat-chip" style={`--cat:${cat.color}`} href={L(cat.path)}>{cat.icon} {t('{cat} tools', { cat: ct.label })}</a>
+          <div class="tool-head">
+            <div>
+              <h1>{h1}</h1>
+              <p class="tagline" set:html={tagline} />
+              <p class="hero-meta">{heroMeta.map((m) => <span>{m}</span>)}</p>
+            </div>
+            <div class="tool-actions">
+              <button type="button" class="btn btn-sm" data-pin aria-pressed="false" data-on={t('Pinned')} data-off={t('Pin')}>📌 <span>{t('Pin')}</span></button>
+              <button type="button" class="btn btn-sm" data-share-page data-done={t('Link copied')}>🔗 <span>{t('Share')}</span></button>
+            </div>
+          </div>
           {tool.desktopOnly && <p class="hint" style="margin:8px 0 0">💻 {t('desktopOnly')}</p>}
         </header>
 
@@ -152,8 +159,10 @@ if (faqs.length && (en || props.localized)) {
           </section>
         )}
 
+        <NoticeBoard slim seed={tool.slug} />
+
         <section class="guide" id="guide" aria-label={t('guide.label')}>
-          <p class="guide-eyebrow">📖 {t('guide.label')}</p>
+          <p class="guide-eyebrow">{t('guide.label')}</p>
           <p class="guide-lead" set:html={lead} />
           <div class="trust">{badges.map((b) => <span>{b}</span>)}</div>
           {!en && <p class="hint lang-note">🌐 {t('lang.note')} <a href={props.localized && props.path ? props.path : `/${tool.slug}`} data-lang="en" hreflang="en">{t('Read in English')}</a></p>}

@@ -15,7 +15,7 @@ import bn from './lang/bn';
 import mr from './lang/mr';
 import te from './lang/te';
 import ta from './lang/ta';
-import { LIVE_TOOLS, CATEGORIES, type Tool, type Category } from '../data/tools';
+import { LIVE_TOOLS, ACTIVE_CATEGORIES as CATEGORIES, type Tool, type Category } from '../data/tools';
 import { EXAMS, KB_PAGES } from '../data/exams';
 
 export type Lang = 'en' | 'hi' | 'bn' | 'mr' | 'te' | 'ta';
@@ -102,6 +102,7 @@ export function catText(c: Category, lang: Lang) {
 
 /** Which generic how-to steps fit a tool. */
 export function toolKind(t: Tool): 'file' | 'calc' | 'maker' | 'text' {
+  if (t.kind) return t.kind;
   if (['invoice-generator', 'quotation-generator', 'salary-slip-generator', 'rent-receipt-generator', 'resume-builder', 'qr-code-generator', 'upi-qr-code-generator', 'text-to-handwriting', 'password-generator'].includes(t.slug)) return 'maker';
   if (['word-counter', 'json-formatter', 'youtube-thumbnail-downloader', 'youtube-embed-code-generator', 'youtube-timestamp-link-generator'].includes(t.slug)) return 'text';
   if (t.slug === 'youtube-money-calculator') return 'calc';

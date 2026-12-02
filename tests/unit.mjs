@@ -157,6 +157,62 @@ eq('Discount + 18% GST', discount(1000, 20, 0, 18).final, 944);
   eq('YT 10k/day @₹25-100 month', y.ytEarnings(10000, [25, 100]).month.join('-'), '7500-30000');
 }
 
+// Text micro tools
+{
+  const T = (await import('../src/micro/impl/text.ts')).default;
+  const out = (r) => (typeof r === 'string' ? r : r.out);
+  eq('Title case keeps small words', out(T['case-converter']('the lord of the rings', { mode: 'title' })), 'The Lord of the Rings');
+  eq('camelCase from phrase', out(T['case-converter']('API response time', { mode: 'camel' })), 'apiResponseTime');
+  eq('snake_case from camel', out(T['case-converter']('userAccountSettings', { mode: 'snake' })), 'user_account_settings');
+  eq('Sentence case', out(T['case-converter']('HELLO THERE. HOW ARE YOU?', { mode: 'sentence' })), 'Hello there. How are you?');
+  eq('Dedupe lines', out(T['remove-duplicate-lines']('a\nb\nA\na', { ci: true, trim: true })), 'a\nb');
+  eq('Natural sort', out(T['sort-lines']('file10\nfile2\nfile1', { order: 'natural', ci: true })), 'file1\nfile2\nfile10');
+  eq('Find & replace literal dots', out(T['find-and-replace']('a.b.c', { find: '.', replace: '-' })), 'a-b-c');
+  eq('Find & replace regex groups', out(T['find-and-replace']('john@site', { find: '(\\w+)@(\\w+)', replace: '$2:$1', regex: true })), 'site:john');
+  eq('Morse round trip', out(T['morse-code-translator'](out(T['morse-code-translator']('SOS help', { mode: 'auto' })), { mode: 'auto' })), 'SOS HELP');
+  eq('Binary round trip', out(T['text-to-binary'](out(T['text-to-binary']('Hi ₹', { mode: 'auto' })), { mode: 'auto' })), 'Hi ₹');
+  eq('Bold unicode', T['bold-text-generator']('Ab1', {}).list[0][1], '𝐀𝐛𝟏');
+  eq('Fancy back to plain', out(T['fancy-to-plain-text']('𝐇𝐞𝐥𝐥𝐨 ⓦⓞⓡⓛⓓ ꜱᴍᴀʟʟ', {})), 'Hello world small');
+  eq('Slug', out(T['slug-generator']('Café Menu – 2027 Edition!', { lower: true })), 'cafe-menu-2027-edition');
+  eq('Extract emails dedupes', out(T['extract-emails']('a@x.com, b@y.in, A@x.com', { unique: true })), 'a@x.com\nb@y.in');
+  eq('List to SQL IN', out(T['list-to-comma-separated']('1\n2\n3', { quote: 'single', sep: 'comma', space: true })), "'1', '2', '3'");
+  eq('Redact PAN and phone', out(T['text-redactor']('PAN ABCDE1234F call 9876543210', { pan: true, phones: true, style: 'label' })), 'PAN [REDACTED] call [REDACTED]');
+  eq('Thread splitter respects limit', T['tweet-thread-splitter']('word '.repeat(200), { limit: 100, numbering: true }).list.every(([, v]) => v.length <= 100), true);
+}
+
+// Developer micro tools
+{
+  const dev = await import('../src/micro/impl/dev.ts');
+  const D = dev.default;
+  const out = async (r) => { const x = await r; return typeof x === 'string' ? x : x.out; };
+  const te = new TextEncoder();
+  eq('MD5 empty', dev.md5(te.encode('')), 'd41d8cd98f00b204e9800998ecf8427e');
+  eq('MD5 fox', dev.md5(te.encode('The quick brown fox jumps over the lazy dog')), '9e107d9d372bb6826bd81d3542a419d6');
+  eq('MD5 > 64 bytes', dev.md5(te.encode('a'.repeat(100))), '36a92cc94a9e0fa21f625f8bfb007adf');
+  eq('SHA-256 hello', await dev.digest('SHA-256', te.encode('hello')), '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824');
+  eq('Base64 UTF-8 round trip', await out(D['base64-decode'](await out(D['base64-encode']('नमस्ते ₹ 😀', {})), {})), 'नमस्ते ₹ 😀');
+  eq('Base64URL no padding decodes', await out(D['base64-decode']('SGk', {})), 'Hi');
+  eq('URL decode plus', await out(D['url-decode']('a+b%20c', {})), 'a b c');
+  eq('HTML decode', await out(D['html-decode']('&lt;b&gt; &amp; &#8377; &rarr;', {})), '<b> & ₹ →');
+  eq('Unicode escape', await out(D['unicode-escape']('₹', { mode: 'escape', style: 'js' })), '\\u20b9');
+  const jwt = await out(D['jwt-generator']({ payload: '{"a":1}', secret: 's', alg: 'HS256', iat: false, expH: 0 }));
+  eq('JWT round trip verifies', (await D['jwt-decoder'](jwt, { secret: 's' })).html.includes('Signature verified'), true);
+  eq('JWT wrong secret fails', (await D['jwt-decoder'](jwt, { secret: 'x' })).html.includes('does not match'), true);
+  const sub = dev.subnet('10.1.2.3/20');
+  eq('Subnet network', sub.rows[0][1], '10.1.0.0/20');
+  eq('Subnet broadcast', sub.rows[3][1], '10.1.15.255');
+  eq('Subnet usable hosts', sub.big[1], '4,094');
+  const runs = dev.nextCronRuns('30 9 * * 1-5', 3, new Date('2026-12-04T10:00:00'));
+  eq('Cron skips weekend', runs.map((d) => `${d.getDate()} ${d.getHours()}:${d.getMinutes()}`).join(', '), '7 9:30, 8 9:30, 9 9:30');
+  const c = dev.parseCurl("curl -X PUT 'https://x.io/a' -H 'A: 1' --data-raw '{\"k\":2}' -u me:pw");
+  eq('cURL parse', `${c.method} ${c.url} ${c.headers.map((h) => h[0]).join(',')} ${c.data}`, 'PUT https://x.io/a A,Authorization {"k":2}');
+  eq('Semver pre-release order', (await D['semver-compare']({ a: '1.0.0-alpha.10', b: '1.0.0-alpha.2' })).big[1], '1.0.0-alpha.10 is newer');
+  eq('Flatten/unflatten round trip', JSON.stringify(dev.unflatten(dev.flatten({ a: { b: [1, { c: 2 }] } }))), '{"a":{"b":[1,{"c":2}]}}');
+  eq('CSV quoted comma', JSON.stringify(dev.csvParse('a,b\n"x, y",2')), '[["a","b"],["x, y","2"]]');
+  eq('Chmod 755', (await D['chmod-calculator']({ ur: true, uw: true, ux: true, gr: true, gx: true, or: true, ox: true })).big[1], '755');
+  eq('Number base hex', (await D['number-base-converter']({ value: 'ff', from: '16' })).big[1], '255');
+}
+
 // i18n completeness: every language has every UI string, category, tool page name and in-tool phrase.
 {
   const fs = await import('node:fs');

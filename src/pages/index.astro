@@ -2,65 +2,105 @@
 import Base from '../layouts/Base.astro';
 import ToolTile from '../components/ToolTile.astro';
 import AdSlot from '../components/AdSlot.astro';
+import NoticeBoard from '../components/NoticeBoard.astro';
 import { SITE } from '../config/site';
-import { CATEGORIES, LIVE_TOOLS, toolsIn } from '../data/tools';
+import { ACTIVE_CATEGORIES, LIVE_TOOLS, toolsIn } from '../data/tools';
 import { EXAMS } from '../data/exams';
+import { dropMap } from '../data/drop';
 import { langFromPath, useT, localize, catText } from '../i18n';
 
 const popular = LIVE_TOOLS.filter((t) => t.popular);
 const lang = langFromPath(Astro.url.pathname);
 const t = useT(lang);
 const L = (p: string) => localize(p, lang);
+const n = LIVE_TOOLS.length;
+const SHOWN = 12;
 const schema = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, alternateName: ['Saral Kit', 'saralkit.com'], url: SITE.url + '/', description: SITE.tagline, inLanguage: ['en', 'hi', 'bn', 'mr', 'te', 'ta'], publisher: { '@id': SITE.url + '/#org' } },
-  { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE.url + '/#org', name: SITE.name, alternateName: 'Saral Kit', url: SITE.url + '/', email: SITE.email, logo: SITE.url + '/icon-512.png', description: SITE.tagline, sameAs: [SITE.github] },
+  { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE.url + '/#org', name: SITE.name, alternateName: 'Saral Kit', url: SITE.url + '/', email: SITE.email, logo: SITE.url + '/icon-512.png', description: SITE.tagline, sameAs: [SITE.github, SITE.x] },
 ];
 ---
-<Base title={`${SITE.name} – ${t('home.title')}`} rawTitle description={t('home.description', { n: LIVE_TOOLS.length })} path={L('/')} schema={schema} pageType="home">
+<Base title={`${SITE.name} – ${t('home.title')}`} rawTitle description={t('home.description', { n })} path={L('/')} schema={schema} pageType="home">
   <div class="container">
-    <section class="hero">
-      <h1>{t('home.h1')}</h1>
-      <div class="search" role="search">
-        <label for="tool-search" class="visually-hidden">{t('Search tools')}</label>
-        <input id="tool-search" type="text" placeholder={t('search.placeholder')} autocomplete="off" />
+    <section class="home-hero">
+      <div>
+        <h1>{t('home.h1')}</h1>
+        <p class="lead">{t('home.lead', { n })}</p>
+        <div class="home-search" role="search">
+          <label for="tool-search" class="visually-hidden">{t('Search tools')}</label>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="tool-search" type="search" placeholder={t('search.placeholder')} autocomplete="off" />
+        </div>
+        <p class="hero-meta"><span>{t('Free forever')}</span><span>{t('No account, ever')}</span><span>{t('Files never leave your device')}</span></p>
       </div>
-      <p class="hero-meta"><span>{t('Free forever')}</span><span>{t('No account, ever')}</span><span>{t('Files never leave your device')}</span><span>{t('No watermark')}</span></p>
+      <div class="drop-sheet" id="drop-sheet" data-map={JSON.stringify(dropMap())} data-found={t('drop.found')}>
+        <input type="file" id="drop-input" aria-label={t('drop.choose')} />
+        <div id="drop-idle">
+          <h2>{t('drop.title')}</h2>
+          <p class="pen-note">{t('drop.note')}</p>
+          <span class="btn btn-primary drop-choose">📂 {t('drop.choose')}</span>
+        </div>
+        <div id="drop-done" class="hidden">
+          <h2 id="drop-q"></h2>
+          <div class="drop-results" id="drop-results"></div>
+        </div>
+        <p class="drop-private">🔒 {t('drop.private')}</p>
+      </div>
+    </section>
+
+    <section id="desk" class="desk hidden" aria-labelledby="desk-h">
+      <div class="section-head"><h2 id="desk-h">{t('desk.title')}</h2></div>
+      <p class="desk-note">{t('desk.note')}</p>
+      <div class="tool-grid compact" id="desk-grid"></div>
     </section>
 
     <section id="popular">
-      <div class="section-head"><h2>{t('Popular tools')}</h2></div>
+      <div class="section-head"><h2>{t('Most used')}</h2></div>
       <div class="tool-grid m-compact">{popular.slice(0, 12).map((x) => <ToolTile tool={x} lang={lang} />)}</div>
     </section>
 
-    <AdSlot slot="belowTool" />
+    <NoticeBoard />
 
-    {CATEGORIES.map((c) => (
-      <section id={c.id} data-cat>
-        <div class="section-head"><h2>{c.icon} {t('{cat} tools', { cat: catText(c, lang).label })}</h2><a href={L(c.path)}>{t('View all')} →</a></div>
-        <div class="tool-grid compact">{toolsIn(c.id).map((x) => <ToolTile tool={x} lang={lang} compact />)}</div>
-        {c.id === 'exam' && (
-          <p class="hint" style="margin-top:10px">{lang === 'en' ? 'Exam presets' : t('Exam-specific resizers')}: {EXAMS.map((e, i) => <>{i ? ' · ' : ''}<a href={L(`/${e.slug}-photo-resizer`)}>{e.name}</a></>)} · <a href={L('/compress-image-to-20kb')}>20 KB</a> · <a href={L('/compress-image-to-50kb')}>50 KB</a> · <a href={L('/compress-image-to-100kb')}>100 KB</a></p>
-        )}
-      </section>
-    ))}
+    {ACTIVE_CATEGORIES.map((c) => {
+      const list = toolsIn(c.id);
+      return (
+        <section class="binder" id={c.id} data-cat>
+          <div class="binder-head" style={`--cat:${c.color}`}>
+            <h2><span class="ti" aria-hidden="true">{c.icon}</span>{t('{cat} tools', { cat: catText(c, lang).label })}</h2>
+            <a href={L(c.path)}>{list.length > SHOWN ? t('See all {n}', { n: list.length }) : t('View all')}</a>
+          </div>
+          <div class="tool-grid compact">{list.map((x, i) => <ToolTile tool={x} lang={lang} compact more={i >= SHOWN} />)}</div>
+          {c.id === 'exam' && (
+            <p class="hint" style="margin-top:10px">{lang === 'en' ? 'Exam presets' : t('Exam-specific resizers')}: {EXAMS.map((e, i) => <>{i ? ', ' : ''}<a href={L(`/${e.slug}-photo-resizer`)}>{e.name}</a></>)}, <a href={L('/compress-image-to-20kb')}>20 KB</a>, <a href={L('/compress-image-to-50kb')}>50 KB</a>, <a href={L('/compress-image-to-100kb')}>100 KB</a></p>
+          )}
+        </section>
+      );
+    })}
     <p class="status warn hidden" id="no-results">{t('search.none')} <a href="/roadmap">{t('Request it')}</a></p>
 
+    <AdSlot slot="belowTool" />
+
     <section class="guide" aria-label={t('guide.label')}>
-      <p class="guide-eyebrow">📖 {t('guide.label')}</p>
-      <p class="guide-lead">{t('home.lead')}</p>
+      <p class="guide-eyebrow">{t('guide.label')}</p>
+      <p class="guide-lead">{t('home.lead', { n })}</p>
       <div class="prose" style="margin-top:0">
-      <h2>{t('home.why.h2')}</h2>
-      {lang === 'en'
-        ? <p>Most "free" online tools upload your file to a server, then charge for credits, add a watermark or limit you to two files a day, because servers cost money. {SITE.name} works differently: the processing code runs inside your browser using modern web technology (WebAssembly and WebCodecs). Your device does the work, so there are no server costs to pass on, no limits, and nothing to leak. The site is supported by a few non-intrusive ads and by donations.</p>
-        : <p>{t('home.why.p')}</p>}
+        <h2>{t('home.why.h2')}</h2>
+        {lang === 'en'
+          ? <p>Most "free" online tools upload your file to a server, then charge for credits, add a watermark or limit you to two files a day, because servers cost money. {SITE.name} works differently: the processing code runs inside your browser using modern web technology (WebAssembly and WebCodecs). Your device does the work, so there are no server costs to pass on, no limits, and nothing to leak. The site is supported by a few non-intrusive ads, sponsors on the notice board, and donations.</p>
+          : <p>{t('home.why.p')}</p>}
       </div>
     </section>
   </div>
   <script>
+    import { pins, recent } from '../lib/prefs';
+    import { giveFile } from '../lib/handoff';
+    import { track } from '../lib/ui';
+
+    /* Search: filter every tile on the page (including the ones folded away), Enter jumps to the best match. */
     const input = document.getElementById('tool-search') as HTMLInputElement;
     const tiles = Array.from(document.querySelectorAll<HTMLElement>('[data-cat] .tool-tile'));
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-cat]'));
-    const popular = document.getElementById('popular')!;
+    const hideWhenSearching = ['popular', 'desk'].map((id) => document.getElementById(id)!);
     const none = document.getElementById('no-results')!;
     let st: number | undefined;
     input.addEventListener('input', () => {
@@ -73,12 +113,73 @@ const schema = [
         t.classList.toggle('hidden', !ok);
         if (ok) shown++;
       });
-      sections.forEach((s) => s.classList.toggle('hidden', !s.querySelector('.tool-tile:not(.hidden)')));
-      popular.classList.toggle('hidden', terms.length > 0);
+      sections.forEach((s) => { s.classList.toggle('searching', terms.length > 0); s.classList.toggle('hidden', !s.querySelector('.tool-tile:not(.hidden)')); });
+      hideWhenSearching.forEach((s) => s.classList.toggle('hidden', terms.length > 0 || (s.id === 'desk' && !deskFilled)));
       none.classList.toggle('hidden', shown > 0);
     });
-    addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); } });
-    // Enter goes straight to the best match (tools and landing pages like "compress pdf to 200kb").
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && input.value.trim()) location.href = `/search?q=${encodeURIComponent(input.value.trim())}&from=home`; });
+
+    /* Your desk: pinned tools first, then recently used ones (this browser only). */
+    const deskSlugs = [...new Set([...pins(), ...recent()])].slice(0, 12);
+    const deskGrid = document.getElementById('desk-grid')!;
+    let deskFilled = false;
+    for (const slug of deskSlugs) {
+      const tile = document.querySelector<HTMLElement>(`[data-cat] .tool-tile[data-slug="${CSS.escape(slug)}"]`);
+      if (!tile) continue;
+      const c = tile.cloneNode(true) as HTMLElement;
+      c.classList.remove('more', 'hidden');
+      delete c.dataset.search;
+      if (pins().includes(slug)) c.querySelector('b')!.textContent = `📌 ${c.querySelector('b')!.textContent}`;
+      deskGrid.append(c);
+      deskFilled = true;
+    }
+    document.getElementById('desk')!.classList.toggle('hidden', !deskFilled);
+
+    /* Drop any file: work out what it is and offer the right tools. */
+    const sheet = document.getElementById('drop-sheet')!;
+    const fileInput = document.getElementById('drop-input') as HTMLInputElement;
+    const map = JSON.parse(sheet.dataset.map || '{}') as Record<string, { u: string; n: string; i: string; c: string }[]>;
+    const kindOf = (f: File) => {
+      const name = f.name.toLowerCase(), type = f.type;
+      if (type === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
+      if (/\.(heic|heif)$/.test(name) || /heic|heif/.test(type)) return 'heic';
+      if (type.startsWith('image/')) return 'image';
+      if (type.startsWith('video/') || /\.(mp4|mov|mkv|webm|avi)$/.test(name)) return 'video';
+      if (type.startsWith('audio/') || /\.(mp3|wav|m4a|aac|ogg|flac)$/.test(name)) return 'audio';
+      if (/\.(csv|tsv)$/.test(name) || type === 'text/csv') return 'csv';
+      if (name.endsWith('.json') || type === 'application/json') return 'json';
+      if (/\.zip$/.test(name) || /zip/.test(type)) return 'zip';
+      if (type.startsWith('text/') || /\.(txt|md)$/.test(name)) return 'text';
+      return 'other';
+    };
+    function offer(f: File) {
+      const kind = kindOf(f);
+      const list = (map[kind]?.length ? map[kind] : map.other) || [];
+      document.getElementById('drop-q')!.textContent = (sheet.dataset.found || '').replace('{name}', f.name);
+      const box = document.getElementById('drop-results')!;
+      box.replaceChildren(...list.map((it) => {
+        const a = document.createElement('a');
+        a.href = `${it.u}?drop=1`;
+        a.style.setProperty('--cat', it.c);
+        a.innerHTML = `<span class="ti" aria-hidden="true">${it.i}</span><span></span>`;
+        a.querySelector('span:last-child')!.textContent = it.n;
+        a.addEventListener('click', async (e) => {
+          e.preventDefault();
+          await giveFile(f).catch(() => {});
+          track('drop_tool_picked', { kind, tool: it.u.slice(1) });
+          location.href = a.href;
+        });
+        return a;
+      }));
+      document.getElementById('drop-idle')!.classList.add('hidden');
+      document.getElementById('drop-done')!.classList.remove('hidden');
+      sheet.classList.add('has-file');
+      track('file_dropped_home', { kind });
+    }
+    fileInput.addEventListener('change', () => { const f = fileInput.files?.[0]; if (f) offer(f); });
+    // Dropping anywhere on the page counts: the sheet lifts to show it's listening.
+    addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); sheet.classList.add('drag'); } });
+    addEventListener('dragleave', (e) => { if (!e.relatedTarget) sheet.classList.remove('drag'); });
+    addEventListener('drop', (e) => { const f = e.dataTransfer?.files?.[0]; if (f) { e.preventDefault(); sheet.classList.remove('drag'); offer(f); } });
   </script>
 </Base>
