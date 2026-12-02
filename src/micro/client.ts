@@ -61,6 +61,7 @@ function copyBtn(text: string) {
 function show(r: TextResult | CalcResult | undefined | null) {
   if (r == null) return;
   const res = typeof r === 'string' ? { out: r } : r;
+  if (kind === 'calc') { $('mt-big-l')!.textContent = ''; $('mt-big-v')!.textContent = '–'; rowsBox?.replaceChildren(); htmlBox?.replaceChildren(); }
   if ('error' in res && res.error) { setStatus(st!, res.error, 'err'); return; }
   setStatus(st!, ('note' in res && res.note) || '', 'info');
   if ('out' in res && res.out !== undefined && outBox) outBox.value = res.out;
@@ -95,12 +96,12 @@ async function run() {
   }
 }
 const later = () => { clearTimeout(timer); timer = window.setTimeout(run, 140); };
-const touched = (how: string) => { if (!started) { started = true; toolStarted(how); setTimeout(() => taskCompleted('result'), 2500); } };
+const touched = (how: 'file' | 'input' | 'preset') => { if (!started) { started = true; toolStarted(how); setTimeout(() => taskCompleted('result'), 2500); } };
 
 if (kind === 'text' || kind === 'gen' || kind === 'calc') {
   input?.addEventListener('input', () => { touched('input'); later(); });
   optEls.forEach((el) => { el.addEventListener('input', () => { touched('input'); later(); }); el.addEventListener('change', later); });
-  $('mt-run')?.addEventListener('click', () => { touched('button'); run(); track('micro_generate', { tool: slug }); });
+  $('mt-run')?.addEventListener('click', () => { touched('input'); run(); track('micro_generate', { tool: slug }); });
   $('mt-copy')?.addEventListener('click', async (e) => {
     const b = e.currentTarget as HTMLButtonElement;
     try { await navigator.clipboard.writeText(outBox?.value ?? ''); } catch { outBox?.select(); }

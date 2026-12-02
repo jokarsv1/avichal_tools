@@ -213,6 +213,69 @@ eq('Discount + 18% GST', discount(1000, 20, 0, 18).final, 944);
   eq('Number base hex', (await D['number-base-converter']({ value: 'ff', from: '16' })).big[1], '255');
 }
 
+// Calculators and generators
+{
+  const calc = await import('../src/micro/impl/calc.ts');
+  const K = calc.default;
+  const big = (slug, o) => K[slug](o).big?.[1];
+  const row = (slug, o, label) => K[slug](o).rows.find(([k]) => k.startsWith(label))?.[1];
+  eq('Percent change 80 → 100', big('percentage-change-calculator', { a: 80, b: 100 }), '25%');
+  eq('Fraction 3/4 + 2/3', big('fraction-calculator', { a: '3/4', op: '+', b: '2/3' }), '17/12');
+  eq('Fraction mixed 1 1/2 × 2/3', big('fraction-calculator', { a: '1 1/2', op: '*', b: '2/3' }), '1');
+  eq('Decimal to fraction', big('decimal-to-fraction', { d: '0.375' }), '3/8');
+  eq('HCF of 12, 18, 30', big('gcd-lcm-calculator', { nums: '12, 18, 30' }), '6');
+  eq('LCM of 12, 18, 30', row('gcd-lcm-calculator', { nums: '12, 18, 30' }, 'LCM'), '180');
+  eq('97 is prime', calc.isPrime(97), true);
+  eq('Prime factors of 360', row('prime-number-checker', { n: 360 }, 'Prime factorisation'), '2³ × 3² × 5');
+  eq('20!', K['factorial-calculator']({ n: 20 }).rows.find(([k]) => k === 'Exact value')[1], '2432902008176640000');
+  eq('2^100 exact digits', row('exponent-calculator', { base: 2, exp: 100 }, 'Digits'), '31');
+  eq('Quadratic x² − 5x + 6', big('quadratic-equation-solver', { a: 1, b: -5, c: 6 }), 'x = 3, x = 2');
+  eq('Simultaneous equations', big('linear-equation-solver', { a1: 2, b1: 3, c1: 13, a2: 1, b2: -1, c2: -1 }), 'x = 2, y = 3');
+  eq('Roman 1947', big('roman-numeral-converter', { v: '1947' }), 'MCMXLVII');
+  eq('Roman MMXXVI', big('roman-numeral-converter', { v: 'mmxxvi' }), '2026');
+  eq('Invalid Roman', !!K['roman-numeral-converter']({ v: 'IIII' }).error, true);
+  eq('Simplified radical √72', row('square-root-calculator', { x: 72, n: 2 }, 'Simplified'), '6√2');
+  eq('Modulo of a negative', big('modulo-calculator', { a: -7, b: 3 }), '2');
+  eq('Sample SD', +big('standard-deviation-calculator', { nums: '2 4 4 4 5 5 7 9', type: 'population' }), 2, 0);
+  eq('Median of even count', row('average-calculator', { nums: '1 2 3 4' }, 'Median'), '2.5');
+  eq('Pythagoras 3-4', big('pythagoras-calculator', { a: 3, b: 4, c: NaN }), '5');
+  eq('Ratio 16:9 = 1920:x', big('ratio-calculator', { a: 16, b: 9, c: 1920 }), 'x = 1,080');
+  eq('SGPA', big('sgpa-calculator', { subjects: '4 9\n4 8\n2 10' }), '8.80');
+  eq('CGPA credit-weighted', big('cgpa-calculator', { sems: '8 20\n9 30' }), '8.60');
+  eq('Marks needed', big('marks-needed-calculator', { current: 60, weight: 50, target: 70 }), '80%');
+  eq('Hours overnight minus break', big('time-duration-calculator', { start: '22:00', end: '06:30', break: 30 }), '8 h 0 min');
+  eq('Time add', big('time-calculator', { t1: '2:45', op: '+', t2: '1h 30m' }), '4 h 15 min');
+  eq('Working days Dec 2026 (5-day, 25th off)', big('working-days-calculator', { start: '2026-12-01', end: '2026-12-31', holidays: '2026-12-25' }), '22');
+  eq('ISO week of 2026-12-31', big('week-number-calculator', { date: '2026-12-31' }), 'Week 53, 2026');
+  eq('15 Aug 1947 was a Friday', big('day-of-week-calculator', { date: '1947-08-15' }), 'was a Friday');
+  eq('Leap year 1900', big('leap-year-checker', { year: 1900 }), 'is not a leap year');
+  eq('Margin 600 → 900', big('profit-margin-calculator', { cost: 600, price: 900 }), '33.33%');
+  eq('Break-even units', big('break-even-calculator', { fixed: 50000, price: 250, variable: 120 }), '385 units');
+  eq('CTR', big('ctr-calculator', { clicks: 820, impressions: 25000 }), '3.28%');
+  eq('Split bill rounds up', big('split-bill-calculator', { total: 1000, people: 3, tip: 0, round: true }), '₹334');
+  eq('Unit price best value', big('unit-price-calculator', { p1: 99, q1: 200, p2: 235, q2: 500 }), 'Pack 2: ₹0.47 per unit');
+  eq('Height 5 ft 7 in', big('height-converter', { feet: 5, inches: 7 }), '170.2 cm');
+  eq('cm to inches', big('cm-to-inches', { value: 30 }), '11.811 in');
+  eq('°F to °C', big('fahrenheit-to-celsius', { value: 98.6 }), '37 °C');
+  eq('Gaj to sq ft', big('gaj-to-sq-ft', { value: 100 }), '900 sq ft');
+  eq('Every unit pair has a calculator', (await import('../src/micro/data/units.ts')).UNIT_PAIRS.every((u) => typeof K[u.slug] === 'function'), true);
+
+  const gen = await import('../src/micro/impl/gen.ts');
+  const G = gen.default;
+  eq('UUID v4 format', /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(gen.uuid('v4')), true);
+  eq('UUID v7 starts with the time', parseInt(gen.uuid('v7').replace(/-/g, '').slice(0, 12), 16) <= Date.now() && parseInt(gen.uuid('v7').replace(/-/g, '').slice(0, 12), 16) > Date.now() - 5000, true);
+  const counts = new Array(6).fill(0); for (let i = 0; i < 6000; i++) counts[gen.rand(6)]++;
+  eq('rand(6) is roughly uniform', counts.every((c) => c > 850 && c < 1150), true);
+  const uniq = G['random-number-generator']({ min: 1, max: 10, count: 10, unique: true, sort: true, decimals: 0, sep: 'comma' });
+  eq('Unique 1–10 covers all', uniq, '1, 2, 3, 4, 5, 6, 7, 8, 9, 10');
+  eq('Too many unique numbers errors', !!G['random-number-generator']({ min: 1, max: 5, count: 6, unique: true }).error, true);
+  eq('Passphrase word count', G['passphrase-generator']({ words: 6, sep: 'hyphen', count: 1 }).out.split('-').length, 6, 0);
+  eq('PIN avoids 1234-style', G['pin-generator']({ digits: '4', count: 100, avoid: true }).out.split('\n').every((p) => !'0123456789'.includes(p) && !/^(\d)\1+$/.test(p)), true);
+  const teams = G['random-team-generator']({ names: 'a\nb\nc\nd\ne', teams: 2 }).list;
+  eq('Teams are balanced', teams.map(([, v]) => v.split(', ').length).sort().join(), '2,3');
+  eq('Mock data CSV rows', G['mock-data-generator']({ rows: 5, format: 'csv', id: true, name: true }).split('\n').length, 6, 0);
+}
+
 // i18n completeness: every language has every UI string, category, tool page name and in-tool phrase.
 {
   const fs = await import('node:fs');

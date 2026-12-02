@@ -1,6 +1,6 @@
 import type { MicroDef, OptDef } from '../types';
 
-const T = (d: Omit<MicroDef, 'kind' | 'fam'> & Partial<Pick<MicroDef, 'kind'>>): MicroDef => ({ kind: 'text', fam: 'text', category: 'text', ...d });
+const T = (d: Omit<MicroDef, 'fam' | 'kind' | 'category'> & Partial<Pick<MicroDef, 'kind' | 'category'>>): MicroDef => ({ kind: 'text', fam: 'text', category: 'text', ...d });
 const sampleTitle = 'how to write a resume for your first internship\nthe quick brown fox jumps over the lazy dog';
 const sampleWords = 'Get Started with React Hooks\nuser account settings\nAPI response time';
 const caseOne = (slug: string, name: string, kw: string, about: string, example: string): MicroDef => T({

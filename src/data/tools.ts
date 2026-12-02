@@ -7,7 +7,7 @@ import { MICRO } from '../micro/registry.ts';
  * To add a tool: add an entry here, then create src/pages/<slug>.astro (see docs/ADDING-A-TOOL.md).
  */
 
-export type CategoryId = 'pdf' | 'image' | 'video' | 'finance' | 'abroad' | 'exam' | 'student' | 'everyday'
+export type CategoryId = 'pdf' | 'image' | 'video' | 'finance' | 'abroad' | 'exam' | 'student' | 'everyday' | 'math'
   | 'dev' | 'data' | 'text' | 'design' | 'security' | 'social' | 'files' | 'business';
 
 export interface Category {
@@ -37,6 +37,9 @@ export const CATEGORIES: Category[] = [
   { id: 'student', label: 'Student', path: '/student-tools', icon: '🎓', color: '#c8b6ff',
     title: 'Free Student Tools: Attendance, CGPA, Handwriting',
     description: 'Attendance calculator, CGPA to percentage converter, text to handwriting and more free tools for students.' },
+  { id: 'math', label: 'Math', path: '/math-calculators', icon: '➗', color: '#9fe8d7',
+    title: 'Free Math Calculators: Fractions, Percentage, Statistics',
+    description: 'Fractions, percentage change, average, standard deviation, HCF and LCM, quadratic and linear equations, logs, powers, roots, geometry and Roman numerals, with working.' },
   { id: 'dev', label: 'Dev', path: '/developer-tools', icon: '💻', color: '#7de3c9',
     title: 'Free Developer Tools: JSON, Regex, Base64, JWT, Hash',
     description: 'Formatters, encoders, decoders and generators for developers: JSON, regex, Base64, URL, JWT, hashes, UUIDs, SQL, YAML and more. Nothing leaves your browser.' },

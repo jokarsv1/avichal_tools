@@ -11,6 +11,7 @@ export default (test, { BASE, newPage, download, fixture, assert }) => {
     await page.click('[data-tool=text]');
     await canvas.click({ position: { x: cb.width * 0.2, y: Math.min(cb.height * 0.3, 300) } });
     await page.waitForSelector('.ov-text');
+    await page.waitForFunction(() => document.activeElement?.classList.contains('ov-text'));
     await page.keyboard.type('Hello Edited 2026');
     await page.click('[data-tool=whiteout]');
     // The pages sit in their own scroll box: bring its top into view so the drag lands on the page.
@@ -41,6 +42,8 @@ export default (test, { BASE, newPage, download, fixture, assert }) => {
     await run.click();
     await page.waitForSelector('.ov-text');
     assert((await page.textContent('.ov-text')) === 'Doc A page 1', 'prefilled with original text');
+    // The editor focuses and selects the text on the next tick; type only after that.
+    await page.waitForFunction(() => document.activeElement?.classList.contains('ov-text') && String(document.getSelection()) === 'Doc A page 1');
     await page.keyboard.type('Doc Z page 1');
     assert((await page.$$('.ov-item')).length === 2, 'cover + text');
     const d = await download(page, '#ep-save');

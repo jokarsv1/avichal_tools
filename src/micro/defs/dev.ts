@@ -1,7 +1,7 @@
 import type { MicroDef, OptDef } from '../types';
 import { GITIGNORE } from '../data/dev-ref.ts';
 
-const D = (d: Omit<MicroDef, 'fam' | 'kind'> & Partial<Pick<MicroDef, 'kind'>>): MicroDef => ({ kind: 'text', fam: 'dev', category: 'dev', ...d });
+const D = (d: Omit<MicroDef, 'fam' | 'kind' | 'category'> & Partial<Pick<MicroDef, 'kind' | 'category'>>): MicroDef => ({ kind: 'text', fam: 'dev', category: 'dev', ...d });
 const indent: OptDef = { id: 'indent', label: 'Indent', type: 'select', options: [['2', '2 spaces'], ['4', '4 spaces'], ['tab', 'Tab']] };
 const json = '{\n  "name": "SaralKit",\n  "free": true,\n  "tools": ["pdf", "image", "dev"],\n  "stats": { "uploads": 0, "accounts": 0 }\n}';
 const yaml = 'name: SaralKit\nfree: true\ntools:\n  - pdf\n  - image\n  - dev\nstats:\n  uploads: 0\n  accounts: 0\n';

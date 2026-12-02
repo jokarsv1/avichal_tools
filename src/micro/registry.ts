@@ -2,8 +2,10 @@
 import type { MicroDef } from './types';
 import { TEXT } from './defs/text.ts';
 import { DEV } from './defs/dev.ts';
+import { GEN } from './defs/gen.ts';
+import { CALC } from './defs/calc.ts';
 
-export const MICRO: MicroDef[] = [...TEXT, ...DEV];
+export const MICRO: MicroDef[] = [...TEXT, ...DEV, ...GEN, ...CALC];
 
 // Catch copy-paste mistakes early: every slug must be unique.
 const seen = new Set<string>();

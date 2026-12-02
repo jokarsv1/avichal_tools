@@ -109,7 +109,7 @@ const RX = {
   phone: /(?:\+?\d{1,3}[\s-]?)?(?:\(?\d{2,5}\)?[\s-]?)?\d{3,5}[\s-]?\d{4,5}\b/g,
   number: /-?\d+(?:[.,]\d+)*(?:\.\d+)?/g,
   hashtag: /(?:^|[^\p{L}\p{N}_])#([\p{L}\p{N}_]+)/gu,
-  mention: /(?:^|[^\p{L}\p{N}_@])@([A-Za-z0-9_.]{1,30})/g,
+  mention: /(?:^|[^\p{L}\p{N}_@])@([A-Za-z0-9_.]{1,30})/gu,
 };
 function extract(kind: keyof typeof RX): F {
   return (s, o) => {
@@ -183,7 +183,7 @@ const T: Record<string, F> = {
     let re: RegExp;
     try { re = new RegExp(o.regex ? find : find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), `${o.ci ? 'i' : ''}${o.first ? '' : 'g'}${o.regex ? 'm' : ''}u`); } catch (e) { return { error: `That pattern isn't valid: ${(e as Error).message}` }; }
     const n = (s.match(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g')) ?? []).length;
-    const replaced = s.replace(re, o.regex ? String(o.replace ?? '') : () => String(o.replace ?? ''));
+    const replaced = o.regex ? s.replace(re, String(o.replace ?? '')) : s.replace(re, () => String(o.replace ?? ''));
     return { out: replaced, note: n ? `Replaced ${o.first ? 1 : n} of ${plural(n, 'match')}.` : 'No matches.' };
   },
   'strip-html-tags': (s, o) => {
