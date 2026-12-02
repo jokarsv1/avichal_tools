@@ -145,9 +145,9 @@ async function runFile() {
       preview.replaceChildren(c);
       preview.classList.remove('hidden');
       const type = r.type || 'image/png';
-      const blob: Blob = await new Promise((res) => c.toBlob((b) => res(b!), type, r.quality ?? 0.92));
+      const blob: Blob | null = r.previewOnly ? null : await new Promise((res) => c.toBlob((b) => res(b!), type, r.quality ?? 0.92));
       const base = (lastFiles[0].name || 'image').replace(/\.[^.]+$/, '');
-      files.unshift({ name: r.name || `${base}-${slug}.${type === 'image/jpeg' ? 'jpg' : type === 'image/webp' ? 'webp' : 'png'}`, blob });
+      if (blob) files.unshift({ name: r.name || `${base}-${slug}.${type === 'image/jpeg' ? 'jpg' : type === 'image/webp' ? 'webp' : 'png'}`, blob });
     }
     const dl = $('mt-downloads');
     if (dl) {

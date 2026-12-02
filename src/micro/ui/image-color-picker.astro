@@ -1,0 +1,105 @@
+---
+/** Pick colours from a photo: hover shows a zoomed loupe, click saves the colour with its codes. */
+import Dropzone from '../../components/Dropzone.astro';
+---
+<div class="stack" id="icp">
+  <Dropzone id="icp-drop" accept="image/*,.heic,.heif" title="Choose an image" hint="or drag & drop · paste a screenshot · it stays on your device" icon="🎯" />
+  <div id="icp-work" class="icp-work hidden">
+    <div class="icp-stage">
+      <canvas id="icp-canvas" aria-label="Your image. Move over it and click to pick a colour."></canvas>
+      <canvas id="icp-loupe" class="icp-loupe hidden" width="132" height="132" aria-hidden="true"></canvas>
+    </div>
+    <div class="icp-side">
+      <div class="icp-now"><span id="icp-now-sw"></span><b id="icp-now">Hover over the image</b></div>
+      <p class="hint">Click (or tap) to save a colour.</p>
+      <button type="button" class="btn btn-sm hidden" id="icp-eye">💧 Pick from anywhere on screen</button>
+      <div id="icp-list" class="icp-list"></div>
+    </div>
+  </div>
+  <p id="icp-status" class="status" role="status"></p>
+</div>
+<script>
+  import { onFiles, setStatus } from '../../lib/ui';
+  import { decodeImage } from '../../lib/image';
+  import { toolStarted, taskCompleted } from '../../lib/analytics';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const cv = $<HTMLCanvasElement>('icp-canvas'), loupe = $<HTMLCanvasElement>('icp-loupe');
+  const x = cv.getContext('2d', { willReadFrequently: true })!, lx = loupe.getContext('2d')!;
+  const hex = (r: number, g: number, b: number) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+  function hsl(r: number, g: number, b: number) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+    if (!d) return `hsl(0, 0%, ${Math.round(l * 100)}%)`;
+    const s = d / (1 - Math.abs(2 * l - 1)), h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return `hsl(${Math.round((h * 60 + 360) % 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
+  }
+  const at = (e: PointerEvent) => {
+    const r = cv.getBoundingClientRect();
+    return { px: Math.min(cv.width - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * cv.width))), py: Math.min(cv.height - 1, Math.max(0, Math.floor(((e.clientY - r.top) / r.height) * cv.height))), cx: e.clientX - r.left, cy: e.clientY - r.top };
+  };
+  function show(e: PointerEvent) {
+    const { px, py, cx, cy } = at(e);
+    const [r, g, b] = x.getImageData(px, py, 1, 1).data;
+    $('icp-now').textContent = hex(r, g, b);
+    $('icp-now-sw').style.background = hex(r, g, b);
+    // 11×11 pixels around the pointer, drawn 12× bigger, with the centre pixel outlined.
+    lx.imageSmoothingEnabled = false;
+    lx.clearRect(0, 0, 132, 132);
+    lx.drawImage(cv, px - 5, py - 5, 11, 11, 0, 0, 132, 132);
+    lx.strokeStyle = '#fff'; lx.lineWidth = 2; lx.strokeRect(60, 60, 12, 12);
+    lx.strokeStyle = '#000'; lx.lineWidth = 1; lx.strokeRect(59, 59, 14, 14);
+    loupe.style.left = `${cx + 18}px`; loupe.style.top = `${cy - 150}px`;
+    loupe.classList.remove('hidden');
+    return [r, g, b];
+  }
+  function save(r: number, g: number, b: number) {
+    const h = hex(r, g, b), codes = [h, `rgb(${r}, ${g}, ${b})`, hsl(r, g, b)];
+    const row = document.createElement('div');
+    row.className = 'icp-item';
+    row.innerHTML = `<span class="icp-sw" style="background:${h}"></span><div>${codes.map((c) => `<button type="button" class="icp-code" data-c="${c}">${c}</button>`).join('')}</div>`;
+    row.querySelectorAll<HTMLButtonElement>('.icp-code').forEach((btn) => btn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(btn.dataset.c!); } catch {} btn.textContent = '✅ Copied'; setTimeout(() => (btn.textContent = btn.dataset.c!), 1200); taskCompleted('copy'); }));
+    $('icp-list').prepend(row);
+    while ($('icp-list').children.length > 12) $('icp-list').lastElementChild!.remove();
+    navigator.clipboard?.writeText(h).catch(() => {});
+    setStatus($('icp-status'), `Saved ${h} (copied).`, 'ok');
+  }
+  cv.addEventListener('pointermove', show);
+  cv.addEventListener('pointerleave', () => loupe.classList.add('hidden'));
+  cv.addEventListener('pointerdown', (e) => { const [r, g, b] = show(e); save(r, g, b); });
+
+  onFiles($('icp-drop'), async (files) => {
+    try {
+      const bmp = await decodeImage(files[0]);
+      const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+      cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      x.drawImage(bmp, 0, 0, cv.width, cv.height);
+      $('icp-work').classList.remove('hidden');
+      $('icp-drop').classList.add('compact');
+      setStatus($('icp-status'), '', 'info');
+      toolStarted('file');
+    } catch { setStatus($('icp-status'), 'Could not open that image. Try a JPG, PNG or WebP.', 'err'); }
+  }, { paste: true });
+
+  const Eye = (window as any).EyeDropper;
+  if (Eye) {
+    $('icp-eye').classList.remove('hidden');
+    $('icp-eye').addEventListener('click', async () => {
+      try { const { sRGBHex } = await new Eye().open(); const n = parseInt(sRGBHex.slice(1), 16); save((n >> 16) & 255, (n >> 8) & 255, n & 255); } catch { /* cancelled */ }
+    });
+  }
+</script>
+<style>
+  .icp-work { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .icp-work { grid-template-columns: minmax(0, 1fr); } }
+  .icp-stage { position: relative; }
+  #icp-canvas { display: block; max-width: 100%; height: auto; max-height: 70vh; border-radius: 12px; border: 1.5px solid var(--line); cursor: crosshair; touch-action: none; }
+  .icp-loupe { position: absolute; pointer-events: none; width: 132px; height: 132px; border-radius: 50%; border: 3px solid var(--paper); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+  .icp-now { display: flex; align-items: center; gap: 10px; font: 700 1.2rem var(--mono); }
+  #icp-now-sw { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper-2); }
+  .icp-list { display: grid; gap: 8px; margin-top: 10px; }
+  .icp-item { display: flex; gap: 10px; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px; background: var(--paper); }
+  .icp-sw { width: 44px; height: 44px; border-radius: 10px; flex: none; border: 1.5px solid var(--line); }
+  .icp-code { display: block; border: 0; background: none; padding: 1px 0; font: 600 .84rem var(--mono); color: var(--ink); cursor: pointer; text-align: left; }
+  .icp-code:hover { color: var(--pen); }
+</style>

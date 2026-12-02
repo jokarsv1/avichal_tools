@@ -276,6 +276,48 @@ eq('Discount + 18% GST', discount(1000, 20, 0, 18).final, 944);
   eq('Mock data CSV rows', G['mock-data-generator']({ rows: 5, format: 'csv', id: true, name: true }).split('\n').length, 6, 0);
 }
 
+// Design and image tools
+{
+  const des = await import('../src/micro/impl/design.ts');
+  const DS = des.default;
+  eq('Parse #f63', des.toHex(des.parseColor('#f63').rgb), '#ff6633');
+  eq('Parse rgb()', des.toHex(des.parseColor('rgb(37, 65, 214)').rgb), '#2541d6');
+  eq('Parse hsl()', des.toHex(des.parseColor('hsl(0, 100%, 50%)').rgb), '#ff0000');
+  eq('Parse name', des.toHex(des.parseColor('teal').rgb), '#008080');
+  eq('Parse 8-digit alpha', des.parseColor('#00000080').a, 0.502, 0.001);
+  eq('OKLCH round trip', des.toHex(des.oklchToRgb(...des.rgbToOklch([37, 65, 214]))), '#2541d6');
+  eq('Contrast black/white', des.contrast([0, 0, 0], [255, 255, 255]), 21, 0.01);
+  eq('Contrast #767676 on white passes AA', des.contrast([118, 118, 118], [255, 255, 255]) >= 4.5, true);
+  eq('Contrast checker suggests a fix', DS['contrast-checker']({ fg: '#aaaaaa', bg: '#ffffff' }).rows.some(([k]) => k.startsWith('Closest')), true);
+  const sh = des.shades([37, 65, 214]);
+  eq('Shades: 11 steps light to dark', sh.length === 11 && des.luminance(des.parseColor(sh[0][1]).rgb) > des.luminance(des.parseColor(sh[10][1]).rgb), true);
+  eq('px to rem', DS['px-to-rem-converter']({ value: 24, from: 'px', base: 16 }).big[1], '1.5rem');
+  eq('Clamp generator', DS['css-clamp-generator']({ min: 16, max: 24, vmin: 320, vmax: 1280, base: 16 }).html.includes('clamp(1rem, 0.8333rem + 0.8333vw, 1.5rem)'), true);
+  eq('Aspect ratio 1920×1080', DS['aspect-ratio-calculator']({ w: 1920, h: 1080 }).big[1], '16:9');
+
+  const img = await import('../src/micro/impl/image.ts');
+  // A tiny JPEG: SOI, APP1 Exif (Make + GPS 28°36'N 77°12'E), SOS stub, EOI.
+  const buf = new ArrayBuffer(512), dv = new DataView(buf), u8 = new Uint8Array(buf);
+  u8.set([0x49, 0x49, 0x2a, 0]); dv.setUint32(4, 8, true);
+  let p = 8;
+  const ent = (tag, type, count, val) => { dv.setUint16(p, tag, true); dv.setUint16(p + 2, type, true); dv.setUint32(p + 4, count, true); dv.setUint32(p + 8, val, true); p += 12; };
+  u8.set([...'Canon\0'].map((c) => c.charCodeAt(0)), 200);
+  dv.setUint16(p, 2, true); p += 2; ent(0x010f, 2, 6, 200); ent(0x8825, 4, 1, 100); dv.setUint32(p, 0, true);
+  p = 100; dv.setUint16(p, 4, true); p += 2; ent(1, 2, 2, 78); ent(2, 5, 3, 300); ent(3, 2, 2, 69); ent(4, 5, 3, 330); dv.setUint32(p, 0, true);
+  [[300, 28], [308, 36], [316, 0], [330, 77], [338, 12], [346, 0]].forEach(([o, v]) => { dv.setUint32(o, v, true); dv.setUint32(o + 4, 1, true); });
+  const app1 = [0xff, 0xe1, (520 >> 8) & 255, 520 & 255, ...'Exif'.split('').map((c) => c.charCodeAt(0)), 0, 0, ...u8];
+  const jpg = new Uint8Array([0xff, 0xd8, ...app1, 0xff, 0xda, 0, 2, 1, 2, 3, 0xff, 0xd9]);
+  const ex = img.readExif(jpg);
+  eq('EXIF make', ex.tags['Camera make'], 'Canon');
+  eq('EXIF GPS latitude', ex.gps.lat, 28.6, 0.0001);
+  eq('EXIF GPS longitude', ex.gps.lon, 77.2, 0.0001);
+  const clean = img.stripMeta(jpg, 'image/jpeg');
+  eq('Strip EXIF removes APP1 only', clean.bytes.length, jpg.length - app1.length, 0);
+  eq('Stripped JPEG has no EXIF', img.readExif(clean.bytes), null);
+  const pal = img.palette(new Uint8ClampedArray([...Array(50)].flatMap(() => [255, 0, 0, 255]).concat([...Array(50)].flatMap(() => [0, 0, 255, 255]))), 2);
+  eq('Palette finds red and blue', pal.map((c) => c.rgb.join()).sort().join(' | '), '0,0,255 | 255,0,0');
+}
+
 // i18n completeness: every language has every UI string, category, tool page name and in-tool phrase.
 {
   const fs = await import('node:fs');

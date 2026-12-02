@@ -4,8 +4,10 @@ import { TEXT } from './defs/text.ts';
 import { DEV } from './defs/dev.ts';
 import { GEN } from './defs/gen.ts';
 import { CALC } from './defs/calc.ts';
+import { DESIGN } from './defs/design.ts';
+import { IMAGE } from './defs/image.ts';
 
-export const MICRO: MicroDef[] = [...TEXT, ...DEV, ...GEN, ...CALC];
+export const MICRO: MicroDef[] = [...TEXT, ...DEV, ...GEN, ...CALC, ...DESIGN, ...IMAGE];
 
 // Catch copy-paste mistakes early: every slug must be unique.
 const seen = new Set<string>();
