@@ -17,10 +17,9 @@ const intl = DONATE.buyMeACoffee || DONATE.kofi;
     <h2>☕ {t('Buy me a coffee')}</h2>
     <p>{t('support.body')}</p>
     <div class="btn-row">
-      {upi && <a class="btn btn-primary btn-sm upi-only-mobile" href={upi} data-donate="upi">📲 {t('Pay with any UPI app')}</a>}
-      {intl && <a class="btn btn-sm" href={intl} rel="noopener" data-donate={DONATE.buyMeACoffee ? 'buymeacoffee' : 'kofi'}>☕ {DONATE.buyMeACoffee ? 'Buy Me a Coffee' : 'Ko-fi'}</a>}
+      {upi && <a class="btn btn-sm upi-only-mobile" href={upi} data-donate="upi">📲 {t('Pay with any UPI app')}</a>}
+      {intl && <a class="btn coffee-btn" href={intl} target="_blank" rel="noopener" data-donate={DONATE.buyMeACoffee ? 'box' : 'kofi'}>☕ {DONATE.buyMeACoffee ? t('Buy me a coffee') : 'Ko-fi'}</a>}
       {!paytmQr && !upi && !intl && <a class="btn btn-primary btn-sm" href="/support" data-donate="support-page">☕ {t('Buy me a coffee')}</a>}
-      <a class="btn btn-sm" href={SITE.github} rel="noopener">⭐ {t('Star on GitHub')}</a>
       <a class="btn btn-sm" href="/roadmap">💡 {t('Request a tool')}</a>
     </div>
   </div>

@@ -114,7 +114,7 @@ export function csvParse(s: string, delim = ','): string[][] {
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
   return rows.filter((r) => r.some((x) => x !== ''));
 }
-const guessDelim = (s: string) => { const first = s.split('\n')[0]; const counts: [string, number][] = [',', '\t', ';', '|'].map((d) => [d, first.split(d).length - 1]); return counts.sort((a, b) => b[1] - a[1])[0][0]; };
+export const guessDelim = (s: string) => { const first = s.split('\n')[0]; const counts: [string, number][] = [',', '\t', ';', '|'].map((d) => [d, first.split(d).length - 1]); return counts.sort((a, b) => b[1] - a[1])[0][0]; };
 const csvCell = (x: any) => { const s = x === undefined || x === null ? '' : typeof x === 'object' ? JSON.stringify(x) : String(x); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const sqlVal = (x: any) => (x === null || x === undefined || x === '' ? 'NULL' : typeof x === 'number' || typeof x === 'boolean' || /^-?\d+(\.\d+)?$/.test(String(x)) ? String(x) : `'${String(typeof x === 'object' ? JSON.stringify(x) : x).replace(/'/g, "''")}'`);
 const sqlId = (s: string) => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(s) ? s : `"${s.replace(/"/g, '""')}"`);
@@ -404,5 +404,25 @@ const G: Record<string, G> = {
   },
 };
 function describe(d: number) { return [d & 4 && 'read', d & 2 && 'write', d & 1 && 'execute'].filter(Boolean).join(', ') || 'nothing'; }
+
+/* ---------- Merged tools: encode and decode on one page, formatters that also minify ---------- */
+const looksB64 = (s: string) => { const t = s.replace(/\s+/g, '').replace(/^data:[^,]*,/, ''); if (t.length < 8 || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(t)) return false; try { new TextDecoder('utf-8', { fatal: true }).decode(fromB64(t)); return true; } catch { return false; } };
+const both = (enc: string, dec: string, detect: (s: string) => boolean, what: string): F => {
+  const encode = T[enc], decode = T[dec];
+  return async (s, o) => {
+  const d = o.dir === 'decode' || (o.dir !== 'encode' && detect(s));
+  const r = await (d ? decode : encode)(s, o);
+  if (o.dir === 'encode' || o.dir === 'decode' || !s.trim()) return r;
+  const note = d ? `Looks like ${what}, so it was decoded. Pick “Encode” to encode it instead.` : '';
+  return typeof r === 'string' ? { out: r, note } : { ...r, note: r.note ?? note };
+  };
+};
+T['base64-encode'] = both('base64-encode', 'base64-decode', looksB64, 'Base64');
+T['url-encode'] = both('url-encode', 'url-decode', (s) => /%[0-9a-f]{2}/i.test(s) && !/\s/.test(s.trim()), 'URL-encoded text');
+T['html-encode'] = both('html-encode', 'html-decode', (s) => /&(#\d+|#x[0-9a-f]+|[a-z]+);/i.test(s) && !/[<>]/.test(s), 'HTML entities');
+for (const [fmt, min] of [['sql-formatter', 'sql-minifier'], ['html-formatter', 'html-minifier'], ['css-formatter', 'css-minifier']] as const) {
+  const pretty = T[fmt];
+  T[fmt] = (s, o) => (o.minify ? T[min](s, o) : pretty(s, o));
+}
 
 export default { ...T, ...G } as Record<string, any>;

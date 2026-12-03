@@ -43,7 +43,7 @@ function update() {
   const costs = livingCosts(base, { spouse, kids, paidSchool: $<HTMLInputElement>('ab-school').checked, lifestyle }, c.dependentFee ?? 0);
   const trips = +$('ab-trips').value;
   const tripLocal = Number.isFinite(fx) ? (trips * c.flightInr * (1 + (spouse ? 1 : 0) + kids)) / 12 / fx : 0;
-  if (tripLocal) costs.rows['Trips home to India'] = tripLocal;
+  if (tripLocal) (costs.rows as Record<string, number>)['Trips home to India'] = tripLocal;
   const monthlyCost = costs.total + tripLocal;
   const taxPct = parseFloat($('ab-taxpct').value);
   const tax = foreignTax(c, city, gross, { married: spouse, kids, ruling: $<HTMLInputElement>('ab-ruling').checked, overridePct: Number.isFinite(taxPct) ? taxPct : null });

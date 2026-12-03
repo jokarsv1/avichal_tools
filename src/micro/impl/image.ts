@@ -432,4 +432,17 @@ const F: Record<string, FileFn> = {
   },
 };
 
+/* ---------- Merged tools ---------- */
+const FILTERS: Record<string, string> = { grayscale: 'grayscale-image', bw: 'black-and-white-image', sepia: 'sepia-image', sketch: 'photo-to-sketch', invert: 'invert-image' };
+I['photo-filters'] = (b, o, f) => I[FILTERS[String(o.filter)] ?? 'grayscale-image'](b, o, f);
+const rotate = I['rotate-image'];
+I['rotate-image'] = (b, o, f) => (o.angle === 'flipH' || o.angle === 'flipV' ? I['flip-image'](b, { dir: o.angle === 'flipV' ? 'vertical' : 'horizontal' }, f) : rotate(b, o, f));
+// One page for "what's in this photo": size, type and DPI first, then camera, date and GPS.
+const exif = I['exif-viewer'];
+I['exif-viewer'] = async (b, o, f) => {
+  const [info, ex] = await Promise.all([I['image-info'](b, o, f), exif(b, o, f)]);
+  const seen = new Set((info.rows ?? []).map(([k]) => k));
+  const extra = (ex.rows ?? []).filter(([k, v]) => !seen.has(k) && v !== 'No EXIF data found');
+  return { ...ex, rows: [...(info.rows ?? []), ...extra], note: ex.note || (extra.length ? '' : 'No camera details (EXIF) in this image. WhatsApp and most social apps strip them.') };
+};
 export default { ...I, ...F };

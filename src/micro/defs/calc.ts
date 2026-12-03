@@ -1,5 +1,4 @@
 import type { MicroDef, OptDef } from '../types';
-import { UNIT_PAIRS } from '../data/units.ts';
 
 const C = (d: Omit<MicroDef, 'fam' | 'kind'>): MicroDef => ({ kind: 'calc', fam: 'calc', ...d });
 const num = (id: string, label: string, value?: number, extra: Partial<{ min: number; max: number; step: number; hint: string; unit: string }> = {}): OptDef => ({ id, label, type: 'number', value, ...extra });
@@ -15,9 +14,6 @@ const HEALTH = { q: 'Is this medical advice?', a: 'No. These are standard formul
 
 export const CALC: MicroDef[] = [
   /* ---------- Math ---------- */
-  M({ slug: 'percentage-change-calculator', name: 'Percentage Change Calculator', icon: '📈', popular: true, short: 'Percent increase or decrease from A to B.', title: 'Percentage Change Calculator – % Increase and Decrease', description: 'Find the percentage increase or decrease between two numbers, plus the difference, symmetric % difference and multiplier. Free and instant.', keywords: 'percentage change calculator percent increase calculator percentage decrease percentage difference growth rate',
-    opts: [num('a', 'From (old value)', 80), num('b', 'To (new value)', 100)], presets: [{ label: 'Marks 72 → 85', set: { a: 72, b: 85 } }, { label: 'Price ₹500 → ₹425', set: { a: 500, b: 425 } }, { label: 'Followers 1.2k → 3k', set: { a: 1200, b: 3000 } }],
-    about: 'Percentage change = (new − old) ÷ old × 100. A drop from 100 to 80 is −20%, but going back up from 80 to 100 is +25%, because the base changed.' }),
   M({ slug: 'average-calculator', name: 'Average Calculator', icon: '📊', short: 'Mean, median, mode and range.', title: 'Average Calculator – Mean, Median, Mode and Range', description: 'Paste numbers to get the average (mean), median, mode, range, sum, count and geometric mean. Separate with commas, spaces or new lines. Free.', keywords: 'average calculator mean median mode calculator find the average mean calculator',
     opts: [area('nums', 'Numbers', '78, 85, 92, 66, 85, 71, 90', 4, 'Commas, spaces or one per line.')] }),
   M({ slug: 'standard-deviation-calculator', name: 'Standard Deviation Calculator', icon: 'σ', short: 'Sample or population SD and variance.', title: 'Standard Deviation Calculator – Sample and Population', description: 'Calculate the standard deviation and variance of a data set (sample or population), with the mean, coefficient of variation and standard error. Free.', keywords: 'standard deviation calculator variance calculator sd calculator sample standard deviation population standard deviation',
@@ -77,12 +73,8 @@ export const CALC: MicroDef[] = [
     opts: [time('start', 'Start', '09:30'), time('end', 'End', '18:15'), num('break', 'Break (minutes)', 45, { min: 0 })] }),
   E({ slug: 'time-calculator', name: 'Time Calculator', icon: '➕', short: 'Add or subtract hours and minutes.', title: 'Time Calculator – Add and Subtract Hours and Minutes', description: 'Add or subtract durations like 2:45 + 1h 30m, and see the result in hours and minutes, decimal hours and total minutes. Free.', keywords: 'time calculator add hours and minutes subtract time hours and minutes calculator',
     opts: [txt('t1', 'Time 1', '2:45', 'e.g. 2:45 or 2h 45m'), { id: 'op', label: 'Operation', type: 'select', options: [['+', '+ Add'], ['-', '− Subtract']] }, txt('t2', 'Time 2', '1h 30m', 'e.g. 90m')] }),
-  E({ slug: 'working-days-calculator', name: 'Working Days Calculator', icon: '📆', short: 'Business days between two dates.', title: 'Working Days Calculator – Business Days Between Dates', description: 'Count working days between two dates, excluding weekends (5 or 6-day week) and your holidays, for notice periods, leave and deadlines. Free.', keywords: 'working days calculator business days calculator days between dates excluding weekends notice period calculator',
-    opts: [date('start', 'From (empty = today)'), date('end', 'To', '2026-12-31'), { id: 'sat', label: 'Saturday is a working day', type: 'checkbox' }, area('holidays', 'Holidays (optional)', '2026-12-25', 2, 'Dates as YYYY-MM-DD, separated by commas or spaces.')] }),
   E({ slug: 'week-number-calculator', name: 'Week Number', icon: '🗓️', short: 'ISO week number and day of the year.', title: 'What Week Is It? Week Number Calculator (ISO)', description: 'Find the ISO week number of any date, plus the day of the year, quarter, days left in the year and the Indian financial year. Free.', keywords: 'week number what week is it iso week number calculator day of year',
     opts: [date('date', 'Date (empty = today)')] }),
-  E({ slug: 'countdown-calculator', name: 'Days Until Calculator', icon: '⏳', short: 'How many days until a date?', title: 'Days Until Calculator – Countdown to Any Date', description: 'Count the days, weeks and weekdays until (or since) any date: exams, birthdays, Diwali, results or a trip. Free.', keywords: 'days until countdown calculator how many days until days left until exam countdown',
-    opts: [date('date', 'Date', '2027-01-01'), txt('label', 'What is it? (optional)', 'New Year', 'e.g. my exam')] }),
   E({ slug: 'sleep-calculator', name: 'Sleep Calculator', icon: '😴', short: 'When to sleep to wake up fresh.', title: 'Sleep Calculator – Best Time to Sleep or Wake Up', description: 'Find the best time to go to bed or wake up using 90-minute sleep cycles, so you wake up between cycles and feel less groggy. Free.', keywords: 'sleep calculator bedtime calculator sleep cycle calculator when should i sleep',
     opts: [{ id: 'mode', label: 'I want to', type: 'select', options: [['wake', 'Wake up at…'], ['bed', 'Go to bed at…']] }, time('time', 'Time', '07:00')], faqs: [HEALTH] }),
   E({ slug: 'leap-year-checker', name: 'Leap Year Checker', icon: '📅', short: 'Is it a leap year?', title: 'Leap Year Checker – Is It a Leap Year?', description: 'Check whether any year is a leap year, with the rule that decides it and the next leap years. Free.', keywords: 'leap year checker is it a leap year leap year calculator',
@@ -129,8 +121,6 @@ export const CALC: MicroDef[] = [
   /* ---------- Everyday money ---------- */
   E({ slug: 'tip-calculator', name: 'Tip Calculator', icon: '💁', short: 'Tip and split per person.', title: 'Tip Calculator – Tip Amount and Split per Person', description: 'Calculate the tip on a bill and how much each person pays when you split it. Free.', keywords: 'tip calculator tip amount split tip',
     opts: [num('bill', 'Bill (₹)', 2400), num('tip', 'Tip (%)', 10), num('people', 'People', 4, { min: 1, step: 1 })] }),
-  E({ slug: 'split-bill-calculator', name: 'Split Bill Calculator', icon: '🍕', popular: true, short: 'Split a bill between friends.', title: 'Split Bill Calculator – Split Between Friends', description: 'Split a restaurant, trip or flat bill equally between friends, with an optional tip and rounding up. Free.', keywords: 'split bill calculator bill splitter split the bill split expenses',
-    opts: [num('total', 'Total bill (₹)', 3460), num('people', 'People', 5, { min: 1, step: 1 }), num('tip', 'Tip (%)', 0), { id: 'round', label: 'Round up to whole rupees', type: 'checkbox', value: true }] }),
   E({ slug: 'unit-price-calculator', name: 'Unit Price Calculator', icon: '🛍️', short: 'Which pack is cheaper per gram?', title: 'Unit Price Calculator – Which Pack Is Better Value?', description: 'Compare up to three pack sizes by price per gram, ml or piece to see which is the best value. Free.', keywords: 'unit price calculator price per gram compare prices best value calculator',
     opts: [num('p1', 'Pack 1 price (₹)', 99), num('q1', 'Pack 1 size (g, ml or pcs)', 200), num('p2', 'Pack 2 price (₹)', 235), num('q2', 'Pack 2 size', 500), num('p3', 'Pack 3 price (₹, optional)'), num('q3', 'Pack 3 size')] }),
   E({ slug: 'fuel-cost-calculator', name: 'Fuel Cost Calculator', icon: '⛽', short: 'Petrol cost for a trip.', title: 'Fuel Cost Calculator – Petrol Cost for a Trip', description: 'Calculate the petrol or diesel cost of a trip from distance, mileage and fuel price, one way or return. Free.', keywords: 'fuel cost calculator petrol cost calculator trip cost calculator mileage calculator',
@@ -141,15 +131,4 @@ export const CALC: MicroDef[] = [
     opts: [num('current', 'Current salary (₹/year)', 600000), num('hike', 'Hike (%)', 30), num('newSalary', 'Or new salary (₹/year)', undefined, { hint: 'Fill this instead to find the hike %.' })] }),
   C({ slug: 'rule-of-72-calculator', name: 'Rule of 72 Calculator', category: 'finance', icon: '✌️', short: 'How fast your money doubles.', title: 'Rule of 72 Calculator – When Does Money Double?', description: 'Find how many years it takes for money to double (and triple) at a given interest rate, with the exact answer. Free.', keywords: 'rule of 72 calculator money double calculator doubling time',
     opts: [num('rate', 'Interest rate (% per year)', 12)] }),
-  E({ slug: 'height-converter', name: 'Height Converter', icon: '📏', popular: true, short: 'Feet and inches ↔ cm.', title: 'Height Converter – Feet and Inches to CM (and Back)', description: 'Convert height from feet and inches to centimetres, or cm to feet and inches. 5 ft 7 in = 170.2 cm. Free.', keywords: 'height converter feet to cm cm to feet and inches 5 feet 7 inches in cm',
-    opts: [num('feet', 'Feet', 5), num('inches', 'Inches', 7), num('cm', 'Or centimetres', undefined, { hint: 'Fill only this (clear feet) to convert cm.' })] }),
-
-  /* ---------- Unit pairs ---------- */
-  ...UNIT_PAIRS.map((u) => {
-    const F = u.fromShort, T = u.toShort;
-    const cap = (w: string) => w[0].toUpperCase() + w.slice(1);
-    const name = u.slug.split('-').map((w) => (w === 'to' ? 'to' : ['cm', 'kg', 'lbs', 'km', 'mb', 'gb', 'mph', 'kmph'].includes(w) ? w.toUpperCase() : cap(w))).join(' ');
-    return E({ slug: u.slug, name, icon: u.icon, short: `Convert ${u.from} to ${u.to}.`, title: `${name} Converter – ${cap(u.from)} to ${cap(u.to)}`, description: `Convert ${u.from} to ${u.to} (${F} to ${T}) instantly, with the reverse conversion and a table of common values. Free.`, keywords: `${u.slug.replace(/-/g, ' ')} ${F} to ${T} convert ${u.from} to ${u.to}`,
-      about: u.note, opts: [num('value', cap(u.from), u.value)] });
-  }),
 ];

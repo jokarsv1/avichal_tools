@@ -106,3 +106,18 @@ if (dlg && input && list) {
   });
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 }
+
+// Hygiene: a file handed over from the home page's drop sheet but never picked up is deleted after 10 minutes.
+const idle = (window as any).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2000));
+idle(() => { import('./handoff').then((m) => m.purgeStaleHandoff()); });
+
+// "Forget everything on this device": wipes every bit of storage this site uses, then reloads.
+document.querySelectorAll<HTMLButtonElement>('[data-forget-me]').forEach((b) => b.addEventListener('click', async () => {
+  try { localStorage.clear(); } catch { /* blocked */ }
+  try { sessionStorage.clear(); } catch { /* blocked */ }
+  try { for (const d of (await (indexedDB as any).databases?.()) ?? [{ name: 'saralkit' }]) if (d.name) indexedDB.deleteDatabase(d.name); } catch { /* none */ }
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch { /* none */ }
+  try { for (const r of (await navigator.serviceWorker?.getRegistrations()) ?? []) await r.unregister(); } catch { /* none */ }
+  b.textContent = '✅ Cleared';
+  setTimeout(() => location.reload(), 600);
+}));

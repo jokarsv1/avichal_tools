@@ -6,8 +6,11 @@ import { GEN } from './defs/gen.ts';
 import { CALC } from './defs/calc.ts';
 import { DESIGN } from './defs/design.ts';
 import { IMAGE } from './defs/image.ts';
+import { FILES } from './defs/files.ts';
+import { DATA } from './defs/data.ts';
+import { PDFX, AUDIO } from './defs/media.ts';
 
-export const MICRO: MicroDef[] = [...TEXT, ...DEV, ...GEN, ...CALC, ...DESIGN, ...IMAGE];
+export const MICRO: MicroDef[] = [...TEXT, ...DEV, ...GEN, ...CALC, ...DESIGN, ...IMAGE, ...FILES, ...DATA, ...PDFX, ...AUDIO];
 
 // Catch copy-paste mistakes early: every slug must be unique.
 const seen = new Set<string>();

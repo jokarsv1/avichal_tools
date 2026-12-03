@@ -98,7 +98,7 @@ tests/                  unit + e2e (Playwright) tests and fixtures
 ```
 
 ## Contributing
-Bug reports and tool requests: open an issue or email **jokars.v1@gmail.com**. Please never attach private documents; describe them instead.
+Bug reports and tool requests: open an issue or email **hello@saralkit.com**. Please never attach private documents; describe them instead.
 
 ## License
 [MIT](LICENSE). Third-party licences: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

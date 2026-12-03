@@ -27,7 +27,7 @@ const steps = [
       <tbody>
         {EXAMS.flatMap((e) => e.specs.map((s, i) => (
           <tr>
-            <td>{i === 0 ? <a href={`/${e.slug}-photo-resizer`}>{e.name}</a> : ''}</td>
+            <td>{i === 0 ? <a href={`/exam-photo-resizer?preset=${e.specs[0].id}`}>{e.name}</a> : ''}</td>
             <td>{s.label.replace(e.name, '').trim()}</td>
             <td>{s.minKB ? `${s.minKB}–${s.maxKB} KB` : `max ${s.maxKB} KB`}</td>
             <td>{s.printed}</td>

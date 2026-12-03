@@ -8,7 +8,7 @@ const faqs = [
 ];
 const steps = ['Choose your images.', 'Pick the output format and quality.', 'Download each file or all as a ZIP.'];
 ---
-<ToolLayout presets={[{"label": "→ JPG", "set": {".bi-fmt": "image/jpeg"}}, {"label": "→ PNG", "set": {".bi-fmt": "image/png"}}, {"label": "→ WebP (smallest)", "set": {".bi-fmt": "image/webp"}}]} slug="image-converter" h1="Image Converter" lead="Convert images between JPG, PNG, WebP and HEIC in bulk, right in your browser." steps={steps} faqs={faqs}>
+<ToolLayout presets={[{"label": "→ JPG", "set": {".bi-fmt": "image/jpeg"}}, {"label": "→ PNG", "set": {".bi-fmt": "image/png"}}, {"label": "→ WebP (smallest)", "set": {".bi-fmt": "image/webp"}}]} slug="image-converter" h1="Image Converter: JPG, PNG, WebP" lead="Convert JPG to PNG, PNG to JPG, WebP to JPG and more, in bulk, right in your browser. Nothing is uploaded." steps={steps} faqs={faqs}>
   <BatchImage mode="convert" format="image/jpeg" dropTitle="Choose images to convert" />
   <Fragment slot="content">
     <h2>Pick the right format</h2>
@@ -18,6 +18,6 @@ const steps = ['Choose your images.', 'Pick the output format and quality.', 'Do
       <li><b>WebP</b>: 25–35% smaller than JPG at the same quality; ideal for websites.</li>
       <li><b>HEIC</b>: iPhone's default; small, but many Windows apps and websites cannot open it. See <a href="/heic-to-jpg">HEIC to JPG</a>.</li>
     </ul>
-    <p>Quick converters: <a href="/png-to-jpg">PNG to JPG</a> · <a href="/jpg-to-png">JPG to PNG</a> · <a href="/webp-to-jpg">WebP to JPG</a> · <a href="/heic-to-jpg">HEIC to JPG</a></p>
+    <p>Quick starts: <a href="/image-converter?to=jpg">PNG or WebP to JPG</a> · <a href="/image-converter?to=png">JPG to PNG</a> · <a href="/image-converter?to=webp">JPG to WebP</a> · <a href="/heic-to-jpg">iPhone HEIC to JPG</a></p>
   </Fragment>
 </ToolLayout>

@@ -38,6 +38,17 @@ for (const el of optEls) {
   if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = v === '1' || v === 'true';
   else el.value = v;
 }
+// Options that only matter for one mode stay out of the way until that mode is picked.
+const showEls = Array.from(root.querySelectorAll<HTMLElement>('[data-show]'));
+function applyShow() {
+  const o = opts();
+  for (const el of showEls) {
+    const rule = JSON.parse(el.dataset.show!) as Record<string, string[]>;
+    el.hidden = !Object.entries(rule).every(([k, vals]) => vals.includes(String(o[k])));
+  }
+}
+applyShow();
+optEls.forEach((el) => el.addEventListener('change', applyShow));
 optEls.forEach((el) => el.addEventListener('input', () => { const r = el.parentElement?.querySelector<HTMLElement>('[data-range-out]'); if (r) r.textContent = el.value; }));
 function syncUrl() {
   if (kind !== 'calc') return;
@@ -82,6 +93,13 @@ function show(r: TextResult | CalcResult | undefined | null) {
 
 /* ---------- Text, generator and calculator tools ---------- */
 const input = $<HTMLTextAreaElement>('mt-in');
+// ?in= swaps the example text (old single-purpose links land with an example that suits their mode).
+// It is dropped from the address bar straight away so typed text never sits in the URL.
+if (input && params.has('in')) {
+  input.value = params.get('in')!;
+  params.delete('in');
+  history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
+}
 let started = false, runId = 0, timer: number | undefined;
 async function run() {
   const id = ++runId;

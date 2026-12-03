@@ -26,15 +26,14 @@ const steps = ['Type or paste your text.', 'See words, characters, sentences, pa
     </div>
   </div>
   <script>
-    import { store } from '../lib/ui';
     const t = document.getElementById('w-text') as HTMLTextAreaElement;
     const set = (id: string, v: string) => (document.getElementById(id)!.textContent = v);
     const LIMITS: [string, number][] = JSON.parse(document.getElementById('w-limits')!.dataset.limits!);
     const STOP = new Set('a an and are as at be but by for from has have he her his i in is it its me my of on or our she so that the their them they this to was we were what when which who will with you your'.split(' '));
-    t.value = store.get('wc-text', '');
+    // Typed text is never saved, not even on this device. Clean up drafts older versions left behind.
+    try { localStorage.removeItem('wc-text'); } catch {}
     function update() {
       const s = t.value;
-      store.set('wc-text', s);
       const words = s.match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu) || [];
       const chars = Array.from(s).length;
       set('w-words', words.length.toLocaleString('en-IN'));

@@ -17,7 +17,7 @@ const n = LIVE_TOOLS.length;
 const SHOWN = 12;
 const schema = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, alternateName: ['Saral Kit', 'saralkit.com'], url: SITE.url + '/', description: SITE.tagline, inLanguage: ['en', 'hi', 'bn', 'mr', 'te', 'ta'], publisher: { '@id': SITE.url + '/#org' } },
-  { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE.url + '/#org', name: SITE.name, alternateName: 'Saral Kit', url: SITE.url + '/', email: SITE.email, logo: SITE.url + '/icon-512.png', description: SITE.tagline, sameAs: [SITE.github, SITE.x] },
+  { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE.url + '/#org', name: SITE.name, alternateName: 'Saral Kit', url: SITE.url + '/', email: SITE.email, logo: SITE.url + '/icon-512.png', description: SITE.tagline, sameAs: [SITE.x] },
 ];
 ---
 <Base title={`${SITE.name} – ${t('home.title')}`} rawTitle description={t('home.description', { n })} path={L('/')} schema={schema} pageType="home">
@@ -71,7 +71,7 @@ const schema = [
           </div>
           <div class="tool-grid compact">{list.map((x, i) => <ToolTile tool={x} lang={lang} compact more={i >= SHOWN} />)}</div>
           {c.id === 'exam' && (
-            <p class="hint" style="margin-top:10px">{lang === 'en' ? 'Exam presets' : t('Exam-specific resizers')}: {EXAMS.map((e, i) => <>{i ? ', ' : ''}<a href={L(`/${e.slug}-photo-resizer`)}>{e.name}</a></>)}, <a href={L('/compress-image-to-20kb')}>20 KB</a>, <a href={L('/compress-image-to-50kb')}>50 KB</a>, <a href={L('/compress-image-to-100kb')}>100 KB</a></p>
+            <p class="hint" style="margin-top:10px">{lang === 'en' ? 'Exam presets' : t('Exam-specific resizers')}: {EXAMS.map((e, i) => <>{i ? ', ' : ''}<a href={L(`/exam-photo-resizer?preset=${e.specs[0].id}`)}>{e.name}</a></>)}, <a href={L('/resize-image-to-kb?preset=kb-20')}>20 KB</a>, <a href={L('/resize-image-to-kb?preset=kb-50')}>50 KB</a>, <a href={L('/resize-image-to-kb?preset=kb-100')}>100 KB</a></p>
           )}
         </section>
       );
@@ -109,7 +109,7 @@ const schema = [
       const terms = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
       let shown = 0;
       tiles.forEach((t) => {
-        const ok = terms.every((w) => (t.dataset.search || '').includes(w));
+        const ok = terms.every((w) => ` ${t.dataset.search || ''}`.replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').includes(' ' + w)); // word starts only: "emi" ≠ "semitones"
         t.classList.toggle('hidden', !ok);
         if (ok) shown++;
       });
@@ -136,6 +136,9 @@ const schema = [
     document.getElementById('desk')!.classList.toggle('hidden', !deskFilled);
 
     /* Drop any file: work out what it is and offer the right tools. */
+    const heroSearch = document.querySelector('.home-search');
+    if (heroSearch && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => document.body.classList.toggle('hero-search-gone', !e.isIntersecting)).observe(heroSearch);
+    else document.body.classList.add('hero-search-gone');
     const sheet = document.getElementById('drop-sheet')!;
     const fileInput = document.getElementById('drop-input') as HTMLInputElement;
     const map = JSON.parse(sheet.dataset.map || '{}') as Record<string, { u: string; n: string; i: string; c: string }[]>;

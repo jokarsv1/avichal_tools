@@ -22,6 +22,19 @@ function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T
   }));
 }
 
+/**
+ * Clean-up on every page: if a handed-over file was never picked up (tab closed, back button),
+ * it is deleted after 10 minutes, so no file lingers on the device.
+ */
+export async function purgeStaleHandoff(): Promise<void> {
+  try {
+    const dbs = await (indexedDB as any).databases?.();
+    if (!dbs || !dbs.some((d: { name?: string }) => d.name === DB)) return; // nothing was ever handed over (or unknown: don't create one)
+    const v = await tx<{ at: number } | undefined>('readonly', (s) => s.get(KEY));
+    if (v && Date.now() - v.at > 10 * 60 * 1000) await tx('readwrite', (s) => s.delete(KEY));
+  } catch { /* private mode etc. */ }
+}
+
 export async function giveFile(file: File): Promise<void> {
   await tx('readwrite', (s) => s.put({ file, at: Date.now() }, KEY));
 }

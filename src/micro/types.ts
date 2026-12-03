@@ -5,12 +5,16 @@
  */
 import type { CategoryId } from '../data/tools';
 
-export type OptDef =
+export type OptDef = (
   | { id: string; label: string; type: 'select'; options: [value: string, label: string][]; value?: string; hint?: string }
   | { id: string; label: string; type: 'checkbox'; value?: boolean; hint?: string }
   | { id: string; label: string; type: 'number' | 'range'; value?: number; min?: number; max?: number; step?: number; hint?: string; unit?: string }
   | { id: string; label: string; type: 'text' | 'color' | 'date' | 'time' | 'datetime-local'; value?: string; placeholder?: string; hint?: string }
-  | { id: string; label: string; type: 'textarea'; value?: string; placeholder?: string; rows?: number; hint?: string };
+  | { id: string; label: string; type: 'textarea'; value?: string; placeholder?: string; rows?: number; hint?: string }
+) & {
+  /** Show this option only while another option has one of these values, e.g. { mode: ['decode'] }. */
+  show?: Record<string, string[]>;
+};
 
 export type MicroKind =
   /** Text in, text (or a list / table) out, live as you type. */

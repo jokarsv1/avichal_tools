@@ -11,7 +11,7 @@ const MAP: Record<DropKind, string[]> = {
   image: ['image-compressor', 'resize-image-to-kb', 'exam-photo-resizer', 'resize-image', 'crop-image', 'image-converter', 'background-remover', 'jpg-to-pdf', 'image-to-text', 'passport-photo-maker', 'exif-viewer', 'image-to-base64'],
   heic: ['heic-to-jpg', 'image-compressor', 'jpg-to-pdf', 'resize-image'],
   video: ['compress-video', 'trim-video', 'video-to-mp3', 'video-to-gif', 'mov-to-mp4', 'remove-audio-from-video', 'video-frame-extractor'],
-  audio: ['audio-cutter', 'audio-volume-booster', 'audio-speed-changer', 'audio-info'],
+  audio: ['audio-cutter', 'audio-volume-booster', 'audio-speed-changer', 'media-info'],
   csv: ['csv-viewer', 'csv-to-json', 'csv-cleaner', 'csv-to-sql', 'csv-to-markdown-table'],
   json: ['json-formatter', 'json-to-csv', 'json-to-typescript', 'json-to-yaml'],
   text: ['word-counter', 'case-converter', 'remove-duplicate-lines', 'find-and-replace'],

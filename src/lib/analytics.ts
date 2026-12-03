@@ -53,6 +53,8 @@ export function toolStarted(method: 'file' | 'input' | 'preset') {
 export function taskCompleted(output: string) {
   capture('task_completed', { output, first_in_view: !completed });
   completed = true;
+  // Lets the thank-you card know a visitor just got a good result (no content, just "done").
+  dispatchEvent(new CustomEvent('sk:done', { detail: output }));
 }
 
 const STRIP = (u: unknown) => (typeof u === 'string' ? u.replace(/[?#].*$/, '') : u);

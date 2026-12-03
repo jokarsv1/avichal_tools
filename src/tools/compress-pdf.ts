@@ -49,6 +49,8 @@ onFiles(drop, ([f]) => {
 go.addEventListener('click', run);
 const targetEl = $<HTMLInputElement>('#cp-target');
 const unitEl = $<HTMLSelectElement>('#cp-unit');
+// /compress-pdf?target=200&unit=kb (the old /compress-pdf-to-200kb pages land here with the target filled in).
+{ const qp = new URLSearchParams(location.search); const tv = parseFloat(qp.get('target') ?? ''); if (tv > 0) { targetEl.value = String(tv); unitEl.value = /mb/i.test(qp.get('unit') ?? '') ? '1024' : '1'; } }
 const targetBytes = () => { const v = parseFloat(targetEl.value); return v > 0 ? v * +unitEl.value * 1024 : 0; };
 // Choosing a level by hand means "use this level", so the target size is cleared.
 $$<HTMLInputElement>('input[name=cp-level], input[name=cp-mode]').forEach((el) => el.addEventListener('change', (e) => { if (e.isTrusted) targetEl.value = ''; if (file) run(); }));

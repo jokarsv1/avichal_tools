@@ -34,7 +34,7 @@
 - Later, only if needed: **Cloudflare D1** (SQLite, free tier) plus a small Worker for usage counters or a feedback form. Never store user files.
 
 ## 5. Contact
-- ✅ `jokars.v1@gmail.com` appears in the footer of every page, on `/contact` (with mailto buttons for feedback and bug reports), `/about`, `/privacy-policy` and `/terms`.
+- ✅ `hello@saralkit.com` (forwarded to your inbox by Cloudflare Email Routing; never a personal address) appears in the footer of every page, on `/contact` (with mailto buttons for feedback and bug reports), `/about`, `/privacy-policy` and `/terms`.
 - 👉 Consider a domain email later (for example `hello@yourdomain.com` via free Cloudflare Email Routing to your Gmail). It looks more professional to AdSense and partners and keeps your personal address out of spam lists.
 
 ## 6. APIs to consume

@@ -26,7 +26,7 @@ export default (test, { BASE, newPage, download, assert }) => {
 
   test('exam resizer: AI white background', async () => {
     const page = await newPage();
-    await page.goto(`${BASE}/ibps-photo-resizer`);
+    await page.goto(`${BASE}/exam-photo-resizer?preset=ibps-photo`);
     await page.setInputFiles('#kb-drop input[type=file]', astro);
     await page.waitForSelector('.kb-status.ok', { timeout: 60000 });
     await page.check('.kb-white');

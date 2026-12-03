@@ -3,7 +3,7 @@ import Page from '../layouts/Page.astro';
 import { SITE } from '../config/site';
 import { LIVE_TOOLS } from '../data/tools';
 ---
-<Page title={`About ${SITE.name}`} description={`${SITE.name} is a free, open-source collection of ${LIVE_TOOLS.length}+ browser-based tools with no login, no upload and no watermark.`} path="/about" h1={`About ${SITE.name}`}>
+<Page title={`About ${SITE.name}`} description={`${SITE.name} is a free collection of ${LIVE_TOOLS.length}+ browser-based tools with no login, no upload and no watermark.`} path="/about" h1={`About ${SITE.name}`}>
   <p>{SITE.name} is a collection of {LIVE_TOOLS.length}+ free tools for the everyday jobs that shouldn't need an account: compressing a PDF, resizing a photo for an exam form, trimming a video or checking your EMI.</p>
   <p><b>Why "Saral"?</b> <i>Saral</i> means "simple" in Hindi, Marathi, Bengali and Telugu. That's the whole idea: the simplest way to get small jobs done, with nothing to sign up for and nothing to pay.</p>
   <h2>Why we built it</h2>
@@ -13,8 +13,8 @@ import { LIVE_TOOLS } from '../data/tools';
     <li><b>It's free, for real.</b> No credits, no daily limit, no watermark.</li>
     <li><b>It's fast.</b> No upload or download wait, and it often works offline.</li>
   </ul>
-  <h2>Open source</h2>
-  <p>The code is public on <a href={SITE.github} rel="noopener">GitHub</a> under the MIT licence, so anyone can check that files are never uploaded, report bugs or contribute new tools. We build on excellent open-source projects including pdf-lib, Mozilla pdf.js, Mediabunny, libheif and qrcode.</p>
+  <h2>Check it yourself</h2>
+  <p>You don't have to take our word for it. Open your browser's developer tools (F12), switch to the <b>Network</b> tab and use any tool: you'll see your file is never sent anywhere. Most tools even keep working with Wi-Fi switched off once the page has loaded. We build on excellent open-source libraries including pdf-lib, pdf.js, mediabunny and Tesseract.</p>
   <h2>How we keep it running</h2>
   <p>The site shows a few clearly-labelled ads and accepts optional <a href="/support">donations</a>. Ads never block a tool and never pretend to be download buttons.</p>
   <h2>Contact</h2>

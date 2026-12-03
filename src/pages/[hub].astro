@@ -44,9 +44,9 @@ const schema = [
       {cat.id === 'exam' && (
         <div class="prose">
           <h2>{t('Exam-specific resizers')}</h2>
-          <ul>{EXAMS.map((e) => <li><a href={L(`/${e.slug}-photo-resizer`)}>{tp ? tp('exam.h1', { exam: e.name }) : `${e.name} photo & signature resizer`}</a>: {e.fullName}</li>)}</ul>
+          <ul>{EXAMS.map((e) => <li><a href={L(`/exam-photo-resizer?preset=${e.specs[0].id}`)}>{tp ? tp('exam.h1', { exam: e.name }) : `${e.name} photo & signature resizer`}</a>: {e.fullName}</li>)}</ul>
           <h2>{t('Compress to a fixed size')}</h2>
-          <ul>{KB_PAGES.map((p) => <li><a href={L(`/compress-image-to-${p.kb}kb`)}>{tp ? tp('kb.h1', { kb: p.kb }) : `Compress image to ${p.kb} KB`}</a></li>)}</ul>
+          <ul>{KB_PAGES.map((p) => <li><a href={L(`/resize-image-to-kb?preset=kb-${p.kb}`)}>{tp ? tp('kb.h1', { kb: p.kb }) : `Compress image to ${p.kb} KB`}</a></li>)}</ul>
         </div>
       )}
     </section>

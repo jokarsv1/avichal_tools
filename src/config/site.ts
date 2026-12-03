@@ -16,8 +16,9 @@ export const SITE = {
    */
   url: (process.env.SITE_URL || 'https://saralkit.com').replace(/\/$/, ''),
   /** Contact address shown in the footer, contact page and privacy policy. */
-  email: 'jokars.v1@gmail.com',
-  /** Public source code repository (open source = trust + backlinks). */
+  /** Public contact address on the site's own domain (forward it to your inbox with Cloudflare Email Routing). Never a personal address. */
+  email: 'hello@saralkit.com',
+  /** Source repository. Private and all rights reserved: never linked from the site. */
   github: 'https://github.com/jokarsv1/avichal_tools',
   /** The maker on X: shown in the footer, contact page and the sponsor notice board. */
   x: 'https://x.com/avichalfr',
@@ -94,7 +95,7 @@ export const ANALYTICS = {
 export const DONATE = {
   upiId: process.env.UPI_ID || '',
   upiName: 'SaralKit',
-  buyMeACoffee: '', // e.g. 'https://buymeacoffee.com/yourname'
+  buyMeACoffee: 'https://buymeacoffee.com/saralkit',
   kofi: '', // e.g. 'https://ko-fi.com/yourname'
   githubSponsors: '', // e.g. 'https://github.com/sponsors/yourname'
   paypalMe: '', // e.g. 'https://paypal.me/yourname'

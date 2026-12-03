@@ -110,7 +110,7 @@ Let real data reorder this list: after a month, the PostHog "Top searches" chart
 
 | Lever | What's in the code |
 |---|---|
-| **Many indexable pages** | Every tool has its own URL, title, H1, FAQ and structured data. Programmatic pages are only created where intent is genuinely different (`/ssc-photo-resizer`, `/compress-image-to-20kb`). |
+| **Many indexable pages** | Every tool has its own URL, title, H1, FAQ and structured data. Near-duplicate pages (one per exam, KB size, unit pair or currency pair) were merged into one strong page each in Dec 2026; the old URLs 301 to the tool with the right preset (`/ssc-photo-resizer` → `/exam-photo-resizer?preset=ssc-photo`). |
 | **Low-competition India long tail** | 6 exam pages and 7 KB pages with real spec tables. Add more exams as you see impressions in Search Console (one entry in `src/data/exams.ts`). |
 | **Global high-RPM keywords** | Compress video, screen recorder, HEIC to JPG, sign PDF and QR code carry English titles that work worldwide. |
 | **Pages per session** | "Related tools" on every page, plus next-step links (JPG→PDF → Compress → Sign). Each extra pageview is another set of ad impressions. |

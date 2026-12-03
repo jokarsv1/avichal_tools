@@ -77,7 +77,7 @@ unlockGo.addEventListener('click', async () => {
   setStatus(status, 'Unlocking…', 'info');
   try {
     const out = await decrypt(bytes.slice(), state === 'password' ? pw.value : '');
-    result = { blob: new Blob([out], { type: 'application/pdf' }), name: `${baseName(file.name)}-unlocked.pdf` };
+    result = { blob: new Blob([out as BlobPart], { type: 'application/pdf' }), name: `${baseName(file.name)}-unlocked.pdf` };
     setStatus(status, `✅ Unlocked. The new PDF opens without a password and has no print or copy restrictions (${formatBytes(out.length)}).`, 'ok');
     dl.classList.remove('hidden');
     dl.focus();
@@ -94,7 +94,7 @@ protectGo.addEventListener('click', async () => {
   setStatus(status, 'Encrypting with AES-256…', 'info');
   try {
     const out = await encrypt(bytes.slice(), { user: pw1.value, print: $<HTMLInputElement>('#pl-print').checked, copy: $<HTMLInputElement>('#pl-copy').checked, edit: $<HTMLInputElement>('#pl-edit').checked });
-    result = { blob: new Blob([out], { type: 'application/pdf' }), name: `${baseName(file.name)}-protected.pdf` };
+    result = { blob: new Blob([out as BlobPart], { type: 'application/pdf' }), name: `${baseName(file.name)}-protected.pdf` };
     setStatus(status, '✅ Protected. Anyone opening this PDF now needs the password. Keep it somewhere safe.', 'ok');
     dl.classList.remove('hidden');
     dl.focus();

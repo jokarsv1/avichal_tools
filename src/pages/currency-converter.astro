@@ -13,7 +13,7 @@ const steps = ['Enter the amount.', 'Choose the currencies (⇄ swaps them).', '
   <CurrencyConverter />
   <Fragment slot="content">
     <h2>Popular conversions</h2>
-    <p>{PAIRS.map((p, i) => <>{i ? ' · ' : ''}<a href={`/${p.from.toLowerCase()}-to-${p.to.toLowerCase()}`}>{p.from} to {p.to}</a></>)}</p>
+    <p>{PAIRS.map((p, i) => <>{i ? ' · ' : ''}<a href={`/currency-converter?f=${p.from}&t=${p.to}`}>{p.from} to {p.to}</a></>)}</p>
     <p>Moving abroad? Compare a foreign salary with India using the <a href="/ppp-salary-calculator">salary abroad vs India calculator</a>.</p>
   </Fragment>
 </ToolLayout>

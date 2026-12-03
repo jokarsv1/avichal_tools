@@ -61,9 +61,9 @@ const optVal = (o: OptDef) => (o as any).value;
           <div class={`mt-opts${d.kind === 'calc' ? ' mt-opts-calc' : ''}`}>
             {d.opts.map((o) => (
               o.type === 'checkbox'
-                ? <label class="check"><input type="checkbox" id={`o-${o.id}`} data-opt={o.id} checked={!!o.value} /> {o.label}</label>
+                ? <label class="check" data-show={o.show ? JSON.stringify(o.show) : undefined}><input type="checkbox" id={`o-${o.id}`} data-opt={o.id} checked={!!o.value} /> {o.label}</label>
                 : (
-                  <div class={`field${o.type === 'textarea' ? ' mt-wide' : ''}`}>
+                  <div class={`field${o.type === 'textarea' ? ' mt-wide' : ''}`} data-show={o.show ? JSON.stringify(o.show) : undefined}>
                     <label for={`o-${o.id}`}>{o.label}{o.type === 'range' && <> <b data-range-out>{optVal(o)}</b>{o.unit}</>}</label>
                     {o.type === 'select' ? (
                       <select id={`o-${o.id}`} data-opt={o.id}>{o.options.map(([v, l]) => <option value={v} selected={v === o.value}>{l}</option>)}</select>
@@ -145,9 +145,13 @@ const optVal = (o: OptDef) => (o as any).value;
   </Fragment>
 </ToolLayout>
 <style is:global>
+  .mt-opts [hidden] { display: none !important; }
   .mt-opts { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
   .mt-opts .field { min-width: 150px; flex: 1 1 150px; max-width: 320px; }
   .mt-opts .field.mt-wide { max-width: none; flex-basis: 100%; }
+  /* Selects and inputs on the first line, checkboxes together on their own line below (no ragged gaps). */
+  .mt-opts:not(.mt-opts-calc) > .check { order: 2; }
+  .mt-opts:not(.mt-opts-calc):has(> .field):has(> .check)::before { content: ''; order: 1; flex-basis: 100%; height: 0; margin-bottom: -8px; }
   .mt-opts-calc { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   .mt-opts-calc .field { max-width: none; }
   .mt-io { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
@@ -186,4 +190,23 @@ const optVal = (o: OptDef) => (o as any).value;
   .mt-scale { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 16px; background: var(--paper); overflow: hidden; }
   .mt-scale small { color: var(--ink-3); font-family: var(--mono); font-size: .75rem; }
   .mt-scale p { margin: 0 0 6px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-display); }
+  .mt-html pre.mt-hex { white-space: pre; overflow-wrap: normal; font-family: var(--mono); font-size: .8rem; line-height: 1.5; }
+  .mt-tbl-wrap { overflow: auto; max-height: 560px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); }
+  .mt-tbl { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  .mt-tbl th, .mt-tbl td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; white-space: nowrap; }
+  .mt-tbl th { position: sticky; top: 0; background: var(--paper-2); font-weight: 700; }
+  .mt-tbl td.n { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .mt-tbl tbody tr:hover { background: var(--paper-2); }
+  .jt-box { font: .88rem/1.6 var(--mono); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--paper); overflow: auto; max-height: 600px; }
+  .jt details, .jt-row { padding-left: 16px; }
+  .jt-box > .jt, .jt-box > .jt-row { padding-left: 0; }
+  .jt summary { cursor: pointer; margin-left: -14px; list-style: revert; }
+  .jt-k { color: var(--ink); font-weight: 650; }
+  .jt-s { color: #1a7f4b; } .jt-n { color: #2541d6; } .jt-b { color: #b4329c; } .jt-z, .jt-p { color: var(--ink-3); }
+  :root[data-theme="dark"] .jt-s { color: #7ee0a8; } :root[data-theme="dark"] .jt-n { color: #9fb2ff; } :root[data-theme="dark"] .jt-b { color: #f09ad9; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .jt-s { color: #7ee0a8; } :root:not([data-theme="light"]) .jt-n { color: #9fb2ff; } :root:not([data-theme="light"]) .jt-b { color: #f09ad9; } }
+  .rx-out mark { background: color-mix(in srgb, var(--pen) 25%, transparent); color: inherit; border-bottom: 2px solid var(--pen); border-radius: 3px; }
+  .md-frame { width: 100%; min-height: 420px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; }
+  .vf-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+  .vf-strip img { width: 100%; border-radius: 8px; border: 1px solid var(--line); }
 </style>

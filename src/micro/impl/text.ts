@@ -281,4 +281,22 @@ const T: Record<string, F> = {
     return { out: x, note: `Redacted ${plural(n, 'item')}.` };
   },
 };
+/* ---------- Merged tools: one page each, the old single-purpose functions stay as building blocks ---------- */
+const str = (r: any): string => (typeof r === 'string' ? r : r?.out ?? '');
+T['text-cleaner'] = (s, o) => {
+  let x = s;
+  const done: string[] = [];
+  const step = (on: unknown, label: string, f: (t: string) => string) => { if (!on) return; const y = f(x); if (y !== x) done.push(label); x = y; };
+  step(o.invisible !== false, 'invisible characters', (t) => str(T['remove-invisible-characters'](t, {})));
+  step(o.quotes && o.quotes !== 'keep', o.quotes === 'curly' ? 'curly quotes' : 'straight quotes', (t) => str(T['smart-quotes'](t, { mode: String(o.quotes) })));
+  step(o.join && o.join !== 'keep', 'line breaks', (t) => str(T['remove-line-breaks'](t, { mode: String(o.join) })));
+  step(o.spaces !== false, 'extra spaces', (t) => str(T['remove-extra-spaces'](t, { trim: true, tabs: true })));
+  step(o.empty !== false && o.join !== 'paragraphs', 'empty lines', (t) => str(T['remove-empty-lines'](t, { whitespace: true })));
+  step(o.punct, 'punctuation', (t) => str(T['remove-punctuation'](t, { keepSentence: o.punct === 'symbols' })));
+  return { out: x, note: done.length ? `Fixed: ${done.join(', ')}.` : 'Nothing to clean.' };
+};
+const sortLines = T['sort-lines'];
+T['sort-lines'] = (s, o) => (o.order === 'reverse' ? T['reverse-lines'](s, o) : o.order === 'shuffle' ? T['shuffle-lines'](s, o) : sortLines(s, o));
+const joinList = T['list-to-comma-separated'];
+T['list-to-comma-separated'] = (s, o) => (o.dir === 'split' ? T['comma-separated-to-list'](s, o) : joinList(s, o));
 export default T;

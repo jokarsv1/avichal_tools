@@ -31,7 +31,6 @@ Inspect them; request indexing only if one says "URL is not on Google".
 - [ ] https://saralkit.com/screen-recorder
 - [ ] https://saralkit.com/background-remover
 - [ ] https://saralkit.com/salary-needed-abroad
-- [ ] https://saralkit.com/png-to-jpg
 - [ ] https://saralkit.com/qr-code-generator
 - [ ] https://saralkit.com/video-to-gif
 - [ ] https://saralkit.com/percentage-calculator
@@ -48,8 +47,6 @@ Inspect them; request indexing only if one says "URL is not on Google".
 - [ ] https://saralkit.com/jpg-to-pdf
 - [ ] https://saralkit.com/image-compressor
 - [ ] https://saralkit.com/exam-photo-resizer
-- [ ] https://saralkit.com/ssc-photo-resizer
-- [ ] https://saralkit.com/compress-image-to-20kb
 - [ ] https://saralkit.com/income-tax-calculator
 - [ ] https://saralkit.com/sip-calculator
 - [ ] https://saralkit.com/unlock-pdf
@@ -57,27 +54,17 @@ Inspect them; request indexing only if one says "URL is not on Google".
 ## Day 2
 
 - [ ] https://saralkit.com/aadhaar-pdf-password
-- [ ] https://saralkit.com/compress-image-to-50kb
-- [ ] https://saralkit.com/compress-pdf-to-200kb
 - [ ] https://saralkit.com/salary-calculator
 - [ ] https://saralkit.com/pdf-to-jpg
 - [ ] https://saralkit.com/youtube-thumbnail-downloader
 - [ ] https://saralkit.com/youtube-money-calculator
 - [ ] https://saralkit.com/passport-photo-maker
 - [ ] https://saralkit.com/image-to-text
-- [ ] https://saralkit.com/compress-pdf-to-100kb
 
 ## Day 3
 
 - [ ] https://saralkit.com/edit-pdf
 - [ ] https://saralkit.com/sign-pdf
-- [ ] https://saralkit.com/compress-image-to-100kb
-- [ ] https://saralkit.com/ibps-photo-resizer
-- [ ] https://saralkit.com/neet-photo-resizer
-- [ ] https://saralkit.com/upsc-photo-resizer
-- [ ] https://saralkit.com/pan-card-photo-resizer
-- [ ] https://saralkit.com/jee-main-photo-resizer
-- [ ] https://saralkit.com/home-loan-emi-calculator
 - [ ] https://saralkit.com/gst-calculator
 
 ## Day 4
@@ -91,24 +78,14 @@ Inspect them; request indexing only if one says "URL is not on Google".
 - [ ] https://saralkit.com/heic-to-jpg
 - [ ] https://saralkit.com/resize-image
 - [ ] https://saralkit.com/split-pdf
-- [ ] https://saralkit.com/compress-pdf-to-500kb
 
 ## Day 5
 
-- [ ] https://saralkit.com/compress-pdf-to-1mb
-- [ ] https://saralkit.com/compress-image-to-10kb
-- [ ] https://saralkit.com/compress-image-to-30kb
-- [ ] https://saralkit.com/compress-image-to-200kb
-- [ ] https://saralkit.com/compress-image-to-500kb
-- [ ] https://saralkit.com/compress-pdf-to-300kb
-- [ ] https://saralkit.com/compress-pdf-to-2mb
 - [ ] https://saralkit.com/crop-image
 - [ ] https://saralkit.com/image-converter
-- [ ] https://saralkit.com/jpg-to-png
 
 ## Day 6
 
-- [ ] https://saralkit.com/webp-to-jpg
 - [ ] https://saralkit.com/protect-pdf
 - [ ] https://saralkit.com/rotate-pdf
 - [ ] https://saralkit.com/organize-pdf
@@ -125,11 +102,6 @@ Inspect them; request indexing only if one says "URL is not on Google".
 - [ ] https://saralkit.com/youtube-thumbnail-resizer
 - [ ] https://saralkit.com/youtube-embed-code-generator
 - [ ] https://saralkit.com/youtube-timestamp-link-generator
-- [ ] https://saralkit.com/car-loan-emi-calculator
-- [ ] https://saralkit.com/personal-loan-emi-calculator
-- [ ] https://saralkit.com/education-loan-emi-calculator
-- [ ] https://saralkit.com/bike-loan-emi-calculator
-- [ ] https://saralkit.com/gold-loan-emi-calculator
 - [ ] https://saralkit.com/home-loan-prepayment-calculator
 
 ## Day 8
@@ -173,20 +145,9 @@ Inspect them; request indexing only if one says "URL is not on Google".
 
 ## Day 11
 
-- [ ] https://saralkit.com/usd-to-inr
-- [ ] https://saralkit.com/aed-to-inr
-- [ ] https://saralkit.com/sar-to-inr
-- [ ] https://saralkit.com/gbp-to-inr
-- [ ] https://saralkit.com/eur-to-inr
-- [ ] https://saralkit.com/cad-to-inr
-- [ ] https://saralkit.com/aud-to-inr
-- [ ] https://saralkit.com/qar-to-inr
-- [ ] https://saralkit.com/sgd-to-inr
-- [ ] https://saralkit.com/omr-to-inr
 
 ## Day 12
 
-- [ ] https://saralkit.com/inr-to-usd
 - [ ] https://saralkit.com/salary-in-usa-vs-india
 - [ ] https://saralkit.com/salary-in-uk-vs-india
 - [ ] https://saralkit.com/salary-in-canada-vs-india
@@ -218,7 +179,6 @@ Inspect them; request indexing only if one says "URL is not on Google".
 - [ ] https://saralkit.com/ta
 - [ ] https://saralkit.com/hi/compress-pdf
 - [ ] https://saralkit.com/hi/resize-image-to-kb
-- [ ] https://saralkit.com/hi/ssc-photo-resizer
 - [ ] https://saralkit.com/hi/emi-calculator
 - [ ] https://saralkit.com/hi/income-tax-calculator
 - [ ] https://saralkit.com/hi/sip-calculator
@@ -226,8 +186,6 @@ Inspect them; request indexing only if one says "URL is not on Google".
 ## Day 15: other languages
 
 - [ ] https://saralkit.com/hi/jpg-to-pdf
-- [ ] https://saralkit.com/hi/exam-photo-resizer
-- [ ] https://saralkit.com/hi/compress-image-to-20kb
 - [ ] https://saralkit.com/hi/salary-calculator
 - [ ] https://saralkit.com/hi/image-compressor
 - [ ] https://saralkit.com/hi/unlock-pdf

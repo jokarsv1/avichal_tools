@@ -17,15 +17,15 @@ Everything on the site side is done: sitemap with language alternates, robots.tx
 1. `https://saralkit.com/compress-pdf`
 2. `https://saralkit.com/resize-image-to-kb`
 3. `https://saralkit.com/exam-photo-resizer`
-4. `https://saralkit.com/ssc-photo-resizer`
-5. `https://saralkit.com/compress-image-to-20kb`
+4. `https://saralkit.com/image-converter`
+5. `https://saralkit.com/text-cleaner`
 6. `https://saralkit.com/income-tax-calculator`
 7. `https://saralkit.com/sip-calculator`
 8. `https://saralkit.com/jpg-to-pdf`
 9. `https://saralkit.com/unlock-pdf`
 10. `https://saralkit.com/aadhaar-pdf-password`
 
-Next days: `/compress-pdf-to-200kb`, `/compress-pdf-to-100kb`, `/image-compressor`, `/salary-calculator`, `/home-loan-emi-calculator`, `/ppp-salary-calculator`, `/salary-in-usa-vs-india`, `/hi/compress-pdf`, `/hi/emi-calculator`, `/hi/ssc-photo-resizer`, then the category pages (`/pdf-tools`, `/image-tools`, `/finance-calculators`, `/exam-tools`).
+Next days: `/emi-calculator`, `/image-compressor`, `/salary-calculator`, `/currency-converter`, `/ppp-salary-calculator`, `/salary-in-usa-vs-india`, `/hi/compress-pdf`, `/hi/emi-calculator`, `/hi/exam-photo-resizer`, then the category pages (`/pdf-tools`, `/image-tools`, `/finance-calculators`, `/exam-tools`).
 
 After 7 days, open **Indexing → Pages** in Search Console. "Discovered – currently not indexed" is normal for a new site; it shrinks as links come in.
 
@@ -107,7 +107,7 @@ A post on dev.to, Hashnode or Medium, "I built 88 free tools that run entirely i
 > SaralKit
 
 **Quora answer pattern:**
-> The SSC photo must be 20–50 KB, 100×120 px … (give the full, correct answer first). The easiest way: open [saralkit.com/ssc-photo-resizer](https://saralkit.com/ssc-photo-resizer), pick your photo and it resizes to the exact size on your phone, without uploading it anywhere.
+> The SSC photo must be 20–50 KB, 100×120 px … (give the full, correct answer first). The easiest way: open [saralkit.com/exam-photo-resizer?preset=ssc-photo](https://saralkit.com/exam-photo-resizer?preset=ssc-photo), pick your photo and it resizes to the exact size on your phone, without uploading it anywhere.
 
 ## 5. Track progress
 

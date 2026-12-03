@@ -1,7 +1,7 @@
 /* Offline support. Tools run fully in the browser, so once a page and its code are cached
    it keeps working without internet. Hashed build assets are cached forever; pages are
    network-first so new deploys show up immediately. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const ASSETS = `assets-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 
@@ -31,12 +31,14 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       const c = await caches.open(PAGES);
+      // Cache by path only: query strings can hold what someone typed (salary, amounts), and never belong on disk.
+      const key = url.origin + url.pathname;
       try {
         const res = await fetch(req);
-        if (res.ok) c.put(req, res.clone());
+        if (res.ok && !res.redirected) c.put(key, res.clone());
         return res;
       } catch {
-        return (await c.match(req)) || (await c.match('/')) || new Response('You are offline and this page has not been opened before.', { status: 503, headers: { 'content-type': 'text/plain' } });
+        return (await c.match(key)) || (await c.match(url.origin + '/')) || new Response('You are offline and this page has not been opened before.', { status: 503, headers: { 'content-type': 'text/plain' } });
       }
     })());
   }

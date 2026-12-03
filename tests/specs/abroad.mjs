@@ -22,7 +22,7 @@ export default (test, { BASE, newPage, assert }) => {
     await page.waitForFunction(() => document.querySelector('#ab-country').value === 'uae');
     const tax = await page.textContent('#ab-tax');
     assert(tax.includes('0.0%'), 'UAE tax should be 0: ' + tax);
-    await page.goto(`${BASE}/usd-to-inr`);
+    await page.goto(`${BASE}/currency-converter?f=USD&t=INR`); // old /usd-to-inr 301s here
     await page.fill('#fx-amt', '100');
     await page.waitForFunction(() => /INR/.test(document.querySelector('#fx-out').textContent));
     const out = await page.textContent('#fx-out');

@@ -34,8 +34,8 @@ export default (test, { BASE, newPage, download, fixture, assert }) => {
     assert(d.name.endsWith('.jpg') && b[0] === 0xff && b[1] === 0xd8, 'not jpeg ' + d.name);
   });
 
-  test('png-to-jpg and webp-to-jpg convert', async () => {
-    for (const [route, f] of [['png-to-jpg', 'image.png'], ['webp-to-jpg', 'image.webp'], ['jpg-to-png', 'photo.jpg']]) {
+  test('image-converter: ?to= picks the format (PNG/WebP to JPG, JPG to PNG)', async () => {
+    for (const [route, f] of [['image-converter?to=jpg', 'image.png'], ['image-converter?to=jpg', 'image.webp'], ['image-converter?to=png', 'photo.jpg']]) {
       const page = await newPage();
       await page.goto(`${BASE}/${route}`);
       await page.setInputFiles('#bi-drop input[type=file]', fixture(f));

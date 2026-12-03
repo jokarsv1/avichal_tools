@@ -16,7 +16,6 @@ import mr from './lang/mr';
 import te from './lang/te';
 import ta from './lang/ta';
 import { LIVE_TOOLS, ACTIVE_CATEGORIES as CATEGORIES, type Tool, type Category } from '../data/tools';
-import { EXAMS, KB_PAGES } from '../data/exams';
 
 export type Lang = 'en' | 'hi' | 'bn' | 'mr' | 'te' | 'ta';
 export interface LangPack {
@@ -41,9 +40,7 @@ export const PACKS: Record<Exclude<Lang, 'en'>, LangPack> = { hi, bn, mr, te, ta
 /** Tool pages that exist as a single .astro file can be localized (programmatic landing pages stay English). */
 const PAGE_FILES = Object.keys(import.meta.glob('../pages/*.astro')).map((p) => p.replace('../pages/', '').replace('.astro', ''));
 export const LOCALIZED_TOOLS = LIVE_TOOLS.filter((t) => PAGE_FILES.includes(t.slug));
-export const LOCALIZED_EXAM_PATHS = EXAMS.map((e) => `/${e.slug}-photo-resizer`);
-export const LOCALIZED_KB_PATHS = KB_PAGES.map((p) => `/compress-image-to-${p.kb}kb`);
-const LOCALIZED_PATHS = new Set(['/', ...CATEGORIES.map((c) => c.path), ...LOCALIZED_TOOLS.map((t) => `/${t.slug}`), ...LOCALIZED_EXAM_PATHS, ...LOCALIZED_KB_PATHS]);
+const LOCALIZED_PATHS = new Set(['/', ...CATEGORIES.map((c) => c.path), ...LOCALIZED_TOOLS.map((t) => `/${t.slug}`)]);
 export const isLocalizable = (enPath: string) => LOCALIZED_PATHS.has(enPath.split('?')[0].replace(/\/$/, '') || '/');
 
 /** Astro may report '/hi.html' or '/hi/' for the localized home page; normalise before reading the language. */

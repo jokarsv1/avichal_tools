@@ -25,9 +25,9 @@ const steps = [
     <p>Government portals, job sites and exam forms often reject photos that are even one kilobyte over the limit, and some also reject files that are too small. This tool solves both: it finds the best quality that fits under your maximum and, if needed, pads the file to reach your minimum. It can also resize to exact pixels (for example 200 × 230 px) and write the DPI into the file, which PAN card portals check.</p>
     <h3>Popular sizes</h3>
     <ul>
-      {KB_PAGES.map((p) => <li><a href={`/compress-image-to-${p.kb}kb`}>Compress image to {p.kb} KB</a>: {p.uses}.</li>)}
+      {KB_PAGES.map((p) => <li><a href={`/resize-image-to-kb?preset=kb-${p.kb}`}>Compress image to {p.kb} KB</a>: {p.uses}.</li>)}
     </ul>
     <h3>Exam presets</h3>
-    <p>Need sizes for a specific exam? Use the <a href="/exam-photo-resizer">exam photo resizer</a> or go straight to {EXAMS.map((e, i) => <>{i ? ', ' : ''}<a href={`/${e.slug}-photo-resizer`}>{e.name}</a></>)}.</p>
+    <p>Need sizes for a specific exam? Use the <a href="/exam-photo-resizer">exam photo resizer</a> or go straight to {EXAMS.map((e, i) => <>{i ? ', ' : ''}<a href={`/exam-photo-resizer?preset=${e.specs[0].id}`}>{e.name}</a></>)}.</p>
   </Fragment>
 </ToolLayout>

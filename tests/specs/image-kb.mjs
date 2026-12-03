@@ -11,9 +11,9 @@ export default (test, { BASE, newPage, download, fixture, assert }) => {
     assert(page.errors.length === 0, page.errors.join('\n'));
   });
 
-  test('ibps-photo-resizer: 200x230, padded to >= 20 KB, <= 50 KB', async () => {
+  test('exam-photo-resizer ?preset=ibps-photo: 200x230, padded to >= 20 KB, <= 50 KB', async () => {
     const page = await newPage();
-    await page.goto(`${BASE}/ibps-photo-resizer`);
+    await page.goto(`${BASE}/exam-photo-resizer?preset=ibps-photo`); // old /ibps-photo-resizer 301s here
     await page.setInputFiles('#kb-drop input[type=file]', fixture('photo.jpg'));
     await page.waitForSelector('.kb-status.ok', { timeout: 30000 });
     const dim = await page.textContent('.kb-out-dim');
@@ -29,9 +29,9 @@ export default (test, { BASE, newPage, download, fixture, assert }) => {
     assert(s.size >= 10240 && s.size <= 20000, `sign size ${s.size}`);
   });
 
-  test('pan-card-photo-resizer: writes 200 DPI into JFIF', async () => {
+  test('exam-photo-resizer ?preset=pan-photo: writes 200 DPI into JFIF', async () => {
     const page = await newPage();
-    await page.goto(`${BASE}/pan-card-photo-resizer`);
+    await page.goto(`${BASE}/exam-photo-resizer?preset=pan-photo`);
     await page.setInputFiles('#kb-drop input[type=file]', fixture('photo.jpg'));
     await page.waitForSelector('.kb-status.ok', { timeout: 30000 });
     const d = await download(page, '.kb-download');
@@ -56,9 +56,9 @@ export default (test, { BASE, newPage, download, fixture, assert }) => {
     assert(corner[0] > 245 && corner[1] > 245 && corner[2] > 245, 'background not white: ' + corner);
   });
 
-  test('compress-image-to-20kb page works', async () => {
+  test('resize-image-to-kb ?preset=kb-20 works', async () => {
     const page = await newPage();
-    await page.goto(`${BASE}/compress-image-to-20kb`);
+    await page.goto(`${BASE}/resize-image-to-kb?preset=kb-20`); // old /compress-image-to-20kb 301s here
     await page.setInputFiles('#kb-drop input[type=file]', fixture('photo.jpg'));
     await page.waitForSelector('.kb-status.ok', { timeout: 30000 });
     const d = await download(page, '.kb-download');

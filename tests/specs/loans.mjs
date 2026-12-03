@@ -10,9 +10,9 @@ export default (test, { BASE, newPage, assert }) => {
     assert(page.errors.length === 0, page.errors.join('\n'));
   });
 
-  test('loan-type pages + new loan tools render', async () => {
+  test('EMI calculator opens with a loan preset + loan tools render', async () => {
     const page = await newPage();
-    await page.goto(`${BASE}/car-loan-emi-calculator`);
+    await page.goto(`${BASE}/emi-calculator?p=800000&r=9.5&y=5`); // old /car-loan-emi-calculator 301s here
     await page.waitForFunction(() => document.querySelector('#amount').value === '800000' && document.querySelector('#o-emi').textContent.includes('₹'));
     await page.goto(`${BASE}/balance-transfer-calculator?o=4000000&m=180&r1=9.5&r2=8.5&f=20000`);
     await page.waitForFunction(() => document.querySelector('#o-v').textContent.includes('Worth switching'));

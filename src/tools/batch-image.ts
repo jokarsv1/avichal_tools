@@ -17,6 +17,9 @@ export function initBatchImage(root: HTMLElement) {
   const zipBtn = q<HTMLButtonElement>('.bi-zip')!;
   const summary = q('.bi-summary')!;
   const fmt = q<HTMLSelectElement>('.bi-fmt')!;
+  // /image-converter?to=png (old /jpg-to-png links land here with PNG already picked).
+  const want = ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' } as Record<string, string>)[new URLSearchParams(location.search).get('to') ?? ''];
+  if (want && [...fmt.options].some((o) => o.value === want)) fmt.value = want;
   const qual = q<HTMLInputElement>('.bi-q')!;
   const qv = q('.bi-qv')!;
   const maxW = q<HTMLSelectElement>('.bi-max');

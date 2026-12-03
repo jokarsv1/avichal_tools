@@ -3,14 +3,16 @@ import fs from 'node:fs';
 export default (test, { BASE, newPage, download, fixture, assert }) => {
   test('search goes straight to the right page (search route, home Enter, 404)', async () => {
     const page = await newPage();
-    const cases = [['compress pdf to 200kb', '/compress-pdf-to-200kb'], ['aadhaar pdf password', '/aadhaar-pdf-password'], ['jpg to pdf', '/jpg-to-pdf'], ['dollar to rupee', '/usd-to-inr'], ['ssc photo', '/ssc-photo-resizer']];
+    const cases = [['compress pdf to 200kb', '/compress-pdf'], ['aadhaar pdf password', '/aadhaar-pdf-password'], ['jpg to pdf', '/jpg-to-pdf'], ['dollar to rupee', '/currency-converter'], ['ssc photo', '/exam-photo-resizer'], ['png to jpg', '/image-converter'], ['bold text', '/fancy-text-generator']];
     for (const [q, want] of cases) {
       await page.goto(`${BASE}/search?q=${encodeURIComponent(q)}`);
       await page.waitForURL((u) => u.pathname === want, { timeout: 10000 });
     }
     // Ambiguous query shows a list instead of guessing.
-    await page.goto(`${BASE}/search?q=pension`);
-    await page.waitForFunction(() => document.querySelectorAll('#s-results .tool-tile').length >= 2);
+    for (const q of ['interest', 'photo']) {
+      await page.goto(`${BASE}/search?q=${q}`);
+      await page.waitForFunction(() => document.querySelectorAll('#s-results .tool-tile').length >= 2);
+    }
     // Home: type and press Enter.
     await page.goto(`${BASE}/`);
     await page.fill('#tool-search', 'emi calculator');
@@ -26,7 +28,7 @@ export default (test, { BASE, newPage, download, fixture, assert }) => {
 
   test('compress PDF to a target size (auto ladder)', async () => {
     const page = await newPage();
-    await page.goto(`${BASE}/compress-pdf-to-200kb`);
+    await page.goto(`${BASE}/compress-pdf?target=200&unit=kb`); // old /compress-pdf-to-200kb 301s here
     assert((await page.inputValue('#cp-target')) === '200', 'target prefilled');
     const orig = fs.statSync(fixture('scanned.pdf')).size;
     await page.setInputFiles('#cp-drop input[type=file]', fixture('scanned.pdf'));

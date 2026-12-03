@@ -1,6 +1,5 @@
 /** Calculators: math, time, health, business and units. Each takes the form values and returns answer rows. */
 import type { CalcResult, Opts } from '../types';
-import { UNIT_PAIRS } from '../data/units.ts';
 
 type C = (o: Opts) => CalcResult;
 const N = (v: unknown) => (typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/,/g, '')));
@@ -119,12 +118,4 @@ const C: Record<string, C> = {
   'height-converter': (o) => { const ft = N(o.feet), inch = N(o.inches) || 0, cm = N(o.cm); if (ok(cm) && cm > 0 && !(ok(ft) && ft > 0)) { const ti = cm / 2.54; return { big: [`${fmt(cm)} cm`, `${Math.floor(ti / 12)} ft ${fmt(ti % 12, 1)} in`], rows: [['Metres', fmt(cm / 100, 3)], ['Total inches', fmt(ti, 2)]] }; } if (!ok(ft)) return need('Enter feet and inches, or centimetres.'); const c2 = (ft * 12 + inch) * 2.54; return { big: [`${fmt(ft)} ft ${fmt(inch)} in`, `${fmt(c2, 1)} cm`], rows: [['Metres', fmt(c2 / 100, 3)], ['Total inches', fmt(ft * 12 + inch, 2)]] }; },
 };
 
-/* Unit pairs share one function. */
-for (const u of UNIT_PAIRS) {
-  C[u.slug] = (o) => {
-    const x = N(o.value);
-    if (!ok(x)) return need(`Enter a value in ${u.from}.`);
-    return { big: [`${fmt(x)} ${u.fromShort}`, `${fmt(u.to_(x), 4)} ${u.toShort}`], rows: [[`Back: ${fmt(x)} ${u.toShort}`, `${fmt(u.back(x), 4)} ${u.fromShort}`], ...u.table.map((v) => [`${fmt(v)} ${u.fromShort}`, `${fmt(u.to_(v), 3)} ${u.toShort}`] as [string, string])], note: u.note };
-  };
-}
 export default C;

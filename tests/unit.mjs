@@ -172,6 +172,13 @@ eq('Discount + 18% GST', discount(1000, 20, 0, 18).final, 944);
   eq('Morse round trip', out(T['morse-code-translator'](out(T['morse-code-translator']('SOS help', { mode: 'auto' })), { mode: 'auto' })), 'SOS HELP');
   eq('Binary round trip', out(T['text-to-binary'](out(T['text-to-binary']('Hi ₹', { mode: 'auto' })), { mode: 'auto' })), 'Hi ₹');
   eq('Bold unicode', T['bold-text-generator']('Ab1', {}).list[0][1], '𝐀𝐛𝟏');
+  // Merged tools: one page, several jobs.
+  eq('Text cleaner fixes a PDF paste', out(T['text-cleaner']('Broken   line\nfrom a PDF\n\n\nNext\u200b para', { join: 'paragraphs', spaces: true, empty: true, invisible: true })), 'Broken line from a PDF\n\nNext para');
+  eq('Text cleaner keeps line breaks by default', out(T['text-cleaner']('a  b\n\n\nc', { join: 'keep', spaces: true, empty: true })), 'a b\nc');
+  eq('Text cleaner strips punctuation', out(T['text-cleaner']('Hi, there!', { punct: 'all', spaces: false, empty: false, invisible: false })), 'Hi there');
+  eq('Sort lines can reverse', out(T['sort-lines']('a\nb\nc', { order: 'reverse' })), 'c\nb\na');
+  eq('List tool splits too', out(T['list-to-comma-separated']('a, b,c', { dir: 'split', delim: 'comma', trim: true })), 'a\nb\nc');
+  eq('List tool joins', out(T['list-to-comma-separated']('a\nb', { dir: 'join', quote: 'single', sep: 'comma', space: true })), "'a', 'b'");
   eq('Fancy back to plain', out(T['fancy-to-plain-text']('𝐇𝐞𝐥𝐥𝐨 ⓦⓞⓡⓛⓓ ꜱᴍᴀʟʟ', {})), 'Hello world small');
   eq('Slug', out(T['slug-generator']('Café Menu – 2027 Edition!', { lower: true })), 'cafe-menu-2027-edition');
   eq('Extract emails dedupes', out(T['extract-emails']('a@x.com, b@y.in, A@x.com', { unique: true })), 'a@x.com\nb@y.in');
@@ -193,6 +200,12 @@ eq('Discount + 18% GST', discount(1000, 20, 0, 18).final, 944);
   eq('Base64 UTF-8 round trip', await out(D['base64-decode'](await out(D['base64-encode']('नमस्ते ₹ 😀', {})), {})), 'नमस्ते ₹ 😀');
   eq('Base64URL no padding decodes', await out(D['base64-decode']('SGk', {})), 'Hi');
   eq('URL decode plus', await out(D['url-decode']('a+b%20c', {})), 'a b c');
+  eq('Base64 tool auto-decodes Base64', await out(D['base64-encode']('SGVsbG8gd29ybGQ=', { dir: 'auto' })), 'Hello world');
+  eq('Base64 tool auto-encodes plain text', await out(D['base64-encode']('Hello world', { dir: 'auto' })), 'SGVsbG8gd29ybGQ=');
+  eq('Base64 tool forced encode', await out(D['base64-encode']('SGVsbG8gd29ybGQ=', { dir: 'encode' })), 'U0dWc2JHOGdkMjl5YkdRPQ==');
+  eq('URL tool auto-decodes', await out(D['url-encode']('a%20b%26c', { dir: 'auto' })), 'a b&c');
+  eq('HTML tool auto-decodes entities', await out(D['html-encode']('Tom &amp; Jerry', { dir: 'auto' })), 'Tom & Jerry');
+  eq('CSS formatter can minify', await out(D['css-formatter']('a { color: red; }', { minify: true })), 'a{color:red}');
   eq('HTML decode', await out(D['html-decode']('&lt;b&gt; &amp; &#8377; &rarr;', {})), '<b> & ₹ →');
   eq('Unicode escape', await out(D['unicode-escape']('₹', { mode: 'escape', style: 'js' })), '\\u20b9');
   const jwt = await out(D['jwt-generator']({ payload: '{"a":1}', secret: 's', alg: 'HS256', iat: false, expH: 0 }));
@@ -255,10 +268,6 @@ eq('Discount + 18% GST', discount(1000, 20, 0, 18).final, 944);
   eq('Split bill rounds up', big('split-bill-calculator', { total: 1000, people: 3, tip: 0, round: true }), '₹334');
   eq('Unit price best value', big('unit-price-calculator', { p1: 99, q1: 200, p2: 235, q2: 500 }), 'Pack 2: ₹0.47 per unit');
   eq('Height 5 ft 7 in', big('height-converter', { feet: 5, inches: 7 }), '170.2 cm');
-  eq('cm to inches', big('cm-to-inches', { value: 30 }), '11.811 in');
-  eq('°F to °C', big('fahrenheit-to-celsius', { value: 98.6 }), '37 °C');
-  eq('Gaj to sq ft', big('gaj-to-sq-ft', { value: 100 }), '900 sq ft');
-  eq('Every unit pair has a calculator', (await import('../src/micro/data/units.ts')).UNIT_PAIRS.every((u) => typeof K[u.slug] === 'function'), true);
 
   const gen = await import('../src/micro/impl/gen.ts');
   const G = gen.default;
@@ -316,6 +325,75 @@ eq('Discount + 18% GST', discount(1000, 20, 0, 18).final, 944);
   eq('Stripped JPEG has no EXIF', img.readExif(clean.bytes), null);
   const pal = img.palette(new Uint8ClampedArray([...Array(50)].flatMap(() => [255, 0, 0, 255]).concat([...Array(50)].flatMap(() => [0, 0, 255, 255]))), 2);
   eq('Palette finds red and blue', pal.map((c) => c.rgb.join()).sort().join(' | '), '0,0,255 | 255,0,0');
+}
+
+// Files, data and audio families.
+{
+  const FL = await import('../src/micro/impl/files.ts');
+  const d = (bytes) => FL.detect(new Uint8Array(bytes))?.ext;
+  eq('Detect PDF', d([0x25, 0x50, 0x44, 0x46, 0x2d]), 'pdf');
+  eq('Detect PNG', d([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), 'png');
+  eq('Detect WebP (offset 8)', d([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]), 'webp');
+  eq('Detect HEIC', d([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63]), 'heic');
+  eq('Detect JSON text', d([...'{"a": 1}'].map((c) => c.charCodeAt(0))), 'json');
+  eq('Detect plain text', d([...'hello world\n'].map((c) => c.charCodeAt(0))), 'txt');
+  eq('Unknown binary', d([0x00, 0x13, 0x37, 0x00, 0x99]), undefined);
+  const F = FL.default;
+  const f1 = new File(['abc'], 'a.txt'), f2 = new File(['abd'], 'b.txt');
+  const h = await F['file-hash-checker']([f1], { md5: true, expect: 'sha256: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad' });
+  eq('SHA-256 of "abc"', h.rows[0][1], 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad ✅');
+  eq('MD5 of "abc"', h.rows[1][1], '900150983cd24fb0d6963f7d28e17f72');
+  eq('Hash match note', h.note.startsWith('✅'), true);
+  const cmp = await F['compare-files']([f1, f2], {});
+  eq('Compare: first difference', cmp.rows.at(-1)[1], '2');
+  const ty = await F['file-type-detector']([new File([new Uint8Array([0x4d, 0x5a, 0x90, 0])], 'photo.jpg')], {});
+  eq('Disguised EXE named .jpg is flagged', ty.note.startsWith('⚠️'), true);
+  const hx = await F['hex-viewer']([new File(['Hello, SaralKit!'], 'h.txt')], { offset: 0, length: 64 });
+  eq('Hex viewer row', hx.html.includes('48 65 6c 6c 6f 2c 20 53  61 72 61 6c 4b 69 74 21  |Hello, SaralKit!|'), true);
+
+  const DT = await import('../src/micro/impl/data.ts');
+  const D = DT.default;
+  const csv = 'name,cgpa\n"Sharma, Neha",8.1\nAsha,9';
+  eq('CSV table parses quoted comma', DT.table(csv)[1][0], 'Sharma, Neha');
+  eq('CSV round trip', DT.toCsv(DT.table(csv)), csv);
+  eq('SQL type int', DT.sqlType(['1', '22', '']), 'INTEGER');
+  eq('SQL type decimal', DT.sqlType(['1.5', '2']), 'DECIMAL(18,4)');
+  eq('SQL type date', DT.sqlType(['2025-01-31']), 'DATE');
+  const sql = D['csv-to-sql'](csv, { table: 'students', dialect: 'postgres', batch: 500 }).out;
+  eq('CSV to SQL create', sql.split('\n')[0], 'CREATE TABLE "students" (');
+  eq('CSV to SQL escapes + types', sql.includes(`('Sharma, Neha', 8.1)`), true);
+  const md = D['csv-to-markdown-table'](csv, { align: 'auto', pretty: true });
+  eq('Markdown table separator', md.split('\n')[1], '| ------------ | ---: |');
+  const cl = D['csv-cleaner']('A , B\n x ,y\n\n x ,y\n', { trim: true, empty: true, dedupe: true });
+  eq('CSV cleaner', cl.out, 'A,B\nx,y');
+  eq('TSV to CSV quotes commas', D['tsv-to-csv']('a\tb\nx, y\tz', {}).out, 'a,b\n"x, y",z');
+  eq('JSON to XML', D['json-to-xml']('{"s":{"@id":"7","n":"A&B","t":["x","y"]}}', { root: 'root', decl: false }), '<root>\n  <s id="7">\n    <n>A&amp;B</n>\n    <t>x</t>\n    <t>y</t>\n  </s>\n</root>');
+  const rx = D['regex-tester']('a1 b22 c333', { pattern: '\\d+', flags: '' });
+  eq('Regex tester count', rx.note.startsWith('3 matches'), true);
+  eq('Regex tester bad pattern', D['regex-tester']('x', { pattern: '(' }).error.startsWith('Pattern error'), true);
+  eq('JSON viewer tree', D['json-viewer']('{"a":[1,2]}', {}).html.includes('<span class="jt-p">[2]</span>'), true);
+
+  const AU = await import('../src/micro/impl/audio.ts');
+  const t = AU.tone({ freq: 1000, dur: 1, vol: 50, wave: 'sine' });
+  eq('Tone length', t.ch[0].length, 44100, 0);
+  eq('Tone peak ~0.5', AU.peak(t), 0.5, 0.01);
+  const w = AU.wav(t);
+  eq('WAV header + size', String.fromCharCode(...w.subarray(0, 4)) + String.fromCharCode(...w.subarray(8, 12)) + w.length, 'RIFFWAVE' + (44 + 88200));
+  const st = AU.stretch(t, 2);
+  eq('Stretch 2× halves length', st.ch[0].length, 22050, 2);
+  // Same pitch: count zero crossings per second (1 kHz sine ≈ 2000/s).
+  const zc = (d) => { let n = 0; for (let i = 1; i < d.length; i++) if ((d[i - 1] < 0) !== (d[i] < 0)) n++; return n; };
+  eq('Stretch keeps pitch (zero crossings/s)', zc(st.ch[0].subarray(2000, 20050)) / (18050 / 44100), 2000, 60);
+  eq('Tape speed 2× doubles pitch', zc(AU.resample(t.ch[0], 2).subarray(1000, 21000)) / (20000 / 44100), 4000, 80);
+  const two = { rate: 8, ch: [new Float32Array([1, 1, 1, 1]), new Float32Array([0, 0, 0, 0])] };
+  eq('Mono mixes channels', AU.mono(two).ch[0][0], 0.5, 0);
+  eq('Reverse', [...AU.reverse({ rate: 8, ch: [new Float32Array([1, 2, 3])] }).ch[0]].join(), '3,2,1');
+  const fd = AU.fade({ rate: 4, ch: [new Float32Array(8).fill(1)] }, 1, 1, 'linear');
+  eq('Fade starts at 0 and ends at 0', [fd.ch[0][0], fd.ch[0][7]].join(), '0,0');
+  const sil = { rate: 100, ch: [new Float32Array(300)] }; sil.ch[0].fill(0.5, 100, 200);
+  eq('Trim silence keeps the loud part + pad', AU.trimSilence(sil, -45, 0.1).ch[0].length, 120, 0);
+  eq('Limiter keeps peaks under 1', AU.peak(AU.limit(AU.gain(t, 4))) < 1, true);
+  eq('Brown noise is deterministic per seed', AU.noise({ color: 'brown', dur: 1 }, 7).ch[0][5000], AU.noise({ color: 'brown', dur: 1 }, 7).ch[0][5000], 0);
 }
 
 // i18n completeness: every language has every UI string, category, tool page name and in-tool phrase.
